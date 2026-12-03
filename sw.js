@@ -1,7 +1,7 @@
 /* RéviDS : service worker de la version web (PWA iPhone). Met toute l'appli en cache pour un usage 100 % hors ligne.
    Les données (DS, fiches, notes) restent dans le localStorage du téléphone, jamais dans ce cache.
    À chaque modification de l'appli : augmenter VERSION, sinon les téléphones gardent l'ancienne version. */
-const VERSION = "revids-v1";
+const VERSION = "revids-v2";
 const FILES = [
   "./",
   "index.html",

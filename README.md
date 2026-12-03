@@ -41,11 +41,18 @@ Un DS est « fait » une fois sa date et son heure passées ; une fiche est « f
 - Questions mélangées, correction et explication après chaque réponse, **note sur 20** à la fin.
 - **« Revoir mes erreurs »** relance seulement les questions ratées la dernière fois.
 - On peut créer un DS et ajouter ses propres questions dans l'appli (« + Question » ou « Coller plusieurs »).
+- **Répétition espacée** (boîtes de Leitner) : une bonne réponse fait monter la question d'une boîte, une erreur la renvoie en boîte 1 pour le lendemain. Intervalles : J+1, J+3, J+7, J+14, J+30. L'accueil affiche « N questions à revoir aujourd'hui » avec un bouton pour les réviser.
+- **Quiz mixte** : mélange les questions de plusieurs DS. Au choix : la matière (ou toutes), la source (toutes les questions / à revoir aujourd'hui / mes erreurs) et le nombre (10, 20, 30, toutes).
+- **Mode examen** (DS ou quiz mixte) : chrono (1 minute par question par défaut), pas de correction avant la fin, pas de retour en arrière. Les cartes sont exclues (auto-évaluation) et les questions sans réponse comptent fausses. À la fin : note sur 20 et revue des erreurs avec les explications. La note est marquée ⏱ dans l'historique.
+- **Recherche** en haut des listes Quiz et Fiches : titres, matières, chapitres et texte des questions et des fiches, sans tenir compte des accents ni des majuscules. Sur l'onglet Quiz, les questions trouvées s'affichent avec leur DS.
 
 ### Fiches
 
 Une fiche affiche des blocs mis en forme : intertitres, paragraphes, définitions, listes, formules, exemples, encadrés « Attention » et tableaux.
 Boutons : **Marquer comme révisée** / **À revoir**, **Partager la fiche (.revids)**, **Supprimer**.
+Une fiche peut contenir des **images** (appui pour agrandir).
+
+**Fiche ↔ quiz** : une fiche et un DS de même matière et même chapitre sont liés. La fiche propose « S'entraîner sur ce chapitre », le DS propose « Voir la fiche ».
 
 ### Importer, partager, sauvegarder
 
@@ -65,7 +72,7 @@ Du JSON en UTF-8. Un fichier = un DS **ou** une fiche.
 ```json
 {
   "format": "revids/1",
-  "ds": { "titre": "Maths – Numération", "matiere": "Maths", "date": "2026-12-10", "heure": "08:00" },
+  "ds": { "titre": "Maths – Numération", "matiere": "Maths", "chapitre": "Bases de numération", "date": "2026-12-10", "heure": "08:00" },
   "questions": [
     { "type": "qcm", "question": "FF en hexadécimal vaut ?", "choix": ["240", "255", "256"], "bonne": 1, "explication": "15 × 16 + 15 = 255" },
     { "type": "vf", "question": "Un nombre binaire qui finit par 0 est pair.", "reponse": true },
@@ -80,6 +87,7 @@ Du JSON en UTF-8. Un fichier = un DS **ou** une fiche.
 - `courte` : `reponse`, variantes acceptées séparées par `|`.
 - `carte` : `reponse` = le dos de la carte.
 - `explication` : facultative. `heure` : facultative (`HH:MM`).
+- `chapitre` : facultatif ; relie le DS à la fiche de même matière et même chapitre (accents et majuscules ignorés).
 - Même titre et même date qu'un DS existant : les questions sont **ajoutées** au DS, sans doublon.
 
 ### Fiche de révision
@@ -97,13 +105,15 @@ Du JSON en UTF-8. Un fichier = un DS **ou** une fiche.
     { "type": "formule", "texte": "Nb d'hôtes = 2^(32 − masque) − 2" },
     { "type": "exemple", "texte": "Un /24 donne **254** hôtes." },
     { "type": "attention", "texte": "Un switch ne relie pas deux réseaux IP différents." },
-    { "type": "tableau", "entetes": ["Équipement", "Couche"], "lignes": [["Hub", "1"], ["Routeur", "3"]] }
+    { "type": "tableau", "entetes": ["Équipement", "Couche"], "lignes": [["Hub", "1"], ["Routeur", "3"]] },
+    { "type": "image", "src": "data:image/jpeg;base64,…", "legende": "Schéma du réseau" }
   ]
 }
 ```
 
 - `"type": "fiche"` est obligatoire : sans lui, le fichier est lu comme un DS.
 - `exemple` et `attention` acceptent un `titre` facultatif.
+- `image` : `src` = image intégrée (`data:image/…;base64,…`), `legende` facultative. À l'import, l'image est redimensionnée (1200 px maximum) et recompressée en JPEG. Les images sont stockées à part (IndexedDB), et incluses dans les sauvegardes et les partages.
 - Seul `**gras**` est interprété (sauf dans `formule`) ; le HTML s'affiche tel quel.
 - Même titre et même matière qu'une fiche existante : la fiche est **remplacée**.
 
@@ -111,5 +121,5 @@ Du JSON en UTF-8. Un fichier = un DS **ou** une fiche.
 
 - Une seule page HTML/CSS/JS, sans dépendance ni serveur. Le même code sert l'appli web et l'APK Android ([Capacitor](https://capacitorjs.com/)).
 - Version web : `manifest.webmanifest` + service worker (`sw.js`) qui met toute l'appli en cache pour l'usage hors ligne.
-- Données : `localStorage` du navigateur ou de l'appli.
+- Données : `localStorage` du navigateur ou de l'appli ; images des fiches dans IndexedDB.
 - Polices : Bricolage Grotesque et Atkinson Hyperlegible, sous licence SIL Open Font License 1.1.
