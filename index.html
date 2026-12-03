@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFE14D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RéviDS">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>RéviDS</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-weight:500;font-display:swap;src:url(fonts/bricolage-500.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:700;font-display:swap;src:url(fonts/bricolage-700.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:800;font-display:swap;src:url(fonts/bricolage-800.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-700.woff2) format("woff2")}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+</style>
+<style>
+/* Layout: une colonne type carnet, pensée pour le pouce ; barre du haut collante, actions principales en bas de chaque écran. */
+:root{
+  --paper:#F3F5FA; --card:#FFFFFF; --ink:#16213A; --muted:#5D6886; --line:#DCE1EC;
+  --marker:#FFE14D; --marker-ink:#3A3000; --pen:#D2352B; --good:#1F8A5B; --good-bg:#E3F4EB; --bad-bg:#FBE6E4;
+  --accent:#2944C7; --accent-ink:#FFFFFF; --chip:#E8ECF7;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F1420; --card:#18202F; --ink:#E9EDF7; --muted:#9AA5C0; --line:#2A3446;
+  --marker:#F2D33F; --marker-ink:#2A2300; --pen:#FF6B5E; --good:#4CC58C; --good-bg:#15322A; --bad-bg:#3A1E1D;
+  --accent:#7D93FF; --accent-ink:#0B1023; --chip:#232D40; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1420; --card:#18202F; --ink:#E9EDF7; --muted:#9AA5C0; --line:#2A3446;
+  --marker:#F2D33F; --marker-ink:#2A2300; --pen:#FF6B5E; --good:#4CC58C; --good-bg:#15322A; --bad-bg:#3A1E1D;
+  --accent:#7D93FF; --accent-ink:#0B1023; --chip:#232D40; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);display:flex;align-items:center;gap:10px;min-height:56px;padding-block:8px}
+header.top h1{font-family:var(--display);font-weight:800;font-size:1.35rem;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.hl{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 92%,transparent 92%);padding:0 .1em}
+h2{font-family:var(--display);font-weight:700;font-size:1.1rem;margin:0;text-wrap:balance}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+.muted{color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;cursor:pointer;background:var(--chip);color:var(--ink);min-height:46px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--muted);padding:10px 12px}
+.danger{background:var(--bad-bg);color:var(--pen)}
+.block{width:100%}
+.icon{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:transparent;color:var(--ink);font-size:1.4rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.ds{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);font-weight:400}
+.ds.past{opacity:.6}
+.days{font-family:var(--display);font-weight:800;width:58px;height:58px;border-radius:12px;display:grid;place-items:center;text-align:center;line-height:1;background:var(--chip);font-size:1.2rem}
+.days small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:3px;font-family:var(--body)}
+.days.soon{background:var(--marker);color:var(--marker-ink)}
+.ds .t{min-width:0}
+.ds .t b{display:block;font-family:var(--display);font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds .t span{font-size:.88rem;color:var(--muted)}
+.mastery{font-variant-numeric:tabular-nums;font-weight:700;font-size:.9rem;text-align:right}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--good);border-radius:3px;transition:width .3s}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--muted);letter-spacing:.02em}
+.tag.claude{background:var(--marker);color:var(--marker-ink)}
+.qitem{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.qitem:first-child{border-top:0}
+.qitem .q{flex:1;min-width:0;overflow-wrap:anywhere}
+.qitem .q p{margin:2px 0 6px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:8px;flex:none;background:var(--line)}
+.dot.ok{background:var(--good)} .dot.ko{background:var(--pen)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.75rem;color:var(--muted)}
+.grades{display:flex;gap:6px;flex-wrap:wrap}
+.grade{font-family:var(--display);font-weight:700;color:var(--pen);border:1.5px solid var(--pen);border-radius:99px;padding:1px 9px;font-size:.85rem;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
+input[type=text],input[type=date],input[type=time],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+textarea{min-height:96px;resize:vertical}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{padding:10px 4px;font-size:.85rem;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.choice{display:flex;gap:8px;align-items:center}
+.choice input[type=text]{flex:1;min-width:0}
+.radio{width:44px;height:44px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0;min-height:44px;font-size:1.1rem}
+.radio[aria-pressed=true]{background:var(--good);border-color:var(--good);color:#fff}
+.progress{height:8px;border-radius:4px;background:var(--line);overflow:hidden;flex:1}
+.progress>i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.question{font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.3;margin:8px 0 4px;text-wrap:balance;overflow-wrap:anywhere;white-space:pre-wrap}
+.opt{text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);font-weight:400;padding:14px 16px;overflow-wrap:anywhere}
+.opt.right{background:var(--good-bg);border-color:var(--good);font-weight:700}
+.opt.wrong{background:var(--bad-bg);border-color:var(--pen)}
+.feedback{border-radius:var(--r);padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.feedback.ok{background:var(--good-bg)} .feedback.ko{background:var(--bad-bg)}
+.feedback b.h{display:block;font-family:var(--display);font-size:1.1rem;margin-bottom:4px}
+.flash{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--r);padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bignote{font-family:var(--display);font-weight:800;color:var(--pen);font-size:4.2rem;line-height:1;transform:rotate(-4deg);display:inline-block;font-variant-numeric:tabular-nums}
+.bignote small{font-size:1.6rem}
+.center{text-align:center}
+.empty{text-align:center;padding:28px 16px;border:1.5px dashed var(--line);border-radius:var(--r)}
+pre.fmt{background:var(--chip);border-radius:12px;padding:12px;font-size:.85rem;overflow-x:auto;margin:0;white-space:pre}
+.notice{font-size:.85rem;color:var(--muted);background:var(--chip);border-radius:12px;padding:10px 12px}
+.foot{position:sticky;bottom:0;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--paper) 30%)}
+/* Onglets en bas, filtres des listes, fiches de révision */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar .in{display:grid;grid-template-columns:1fr 1fr;max-width:560px;margin:0 auto}
+.tabbar button{background:transparent;border-radius:0;min-height:60px;font-family:var(--display);font-size:1.05rem;color:var(--muted)}
+.tabbar button[aria-current=page]{color:var(--ink);font-weight:800}
+.tabbar button[aria-current=page] span{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 92%,transparent 92%);padding:0 .15em}
+#app.tabs{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body.tabs #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+.filters{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px}
+.filters select{min-height:42px;padding:8px 6px;font-size:.88rem;border-radius:10px;min-width:0;text-overflow:ellipsis}
+.days.done{background:var(--good-bg);color:var(--good)}
+.tag.good{background:var(--good-bg);color:var(--good)}
+.tag.todo{background:var(--marker);color:var(--marker-ink)}
+.fiche{display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.fiche p{margin:0;white-space:pre-wrap}
+.fiche h3{font-family:var(--display);font-weight:800;font-size:1.15rem;margin:8px 0 0;text-wrap:balance}
+.fiche h3:first-child{margin-top:0}
+.fiche ul{margin:0;padding-left:1.3em}
+.fiche li{margin:2px 0;white-space:pre-wrap}
+.b-def{border-left:4px solid var(--accent);padding:2px 0 2px 12px;margin:0}
+.b-def dt{font-weight:700}
+.b-def dd{margin:2px 0 0;white-space:pre-wrap}
+.b-formule{font-family:ui-monospace,"JetBrains Mono","DejaVu Sans Mono",Menlo,Consolas,monospace;font-size:.92rem;background:var(--chip);border-radius:10px;padding:10px 12px;white-space:pre;overflow-x:auto}
+.b-box{border-radius:12px;padding:10px 12px}
+.b-box .lbl{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-bottom:2px}
+.b-exemple{background:var(--good-bg);border-left:4px solid var(--good)}
+.b-exemple .lbl{color:var(--good)}
+.b-attention{background:var(--bad-bg);border:2px solid var(--pen)}
+.b-attention .lbl{color:var(--pen)}
+.b-table{overflow-x:auto}
+.b-table table{border-collapse:collapse;width:100%;font-size:.9rem}
+.b-table th,.b-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;white-space:pre-wrap}
+.b-table th{background:var(--chip);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap" id="app">
+  <header class="top"><h1><span class="hl">RéviDS</span></h1></header>
+  <div class="empty"><p class="muted">Chargement de tes DS…</p></div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const app = document.getElementById("app");
+const S = { ds: [], quiz: [], scores: [], fiches: [] };
+let tab = "quiz";
+let view = { name: "home" };
+const after = {};
+let store = null;
+let loaded = false;
+
+/* ---------- utilitaires ---------- */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9,.\-+/ ]/g, " ").replace(/\s+/g, " ").trim();
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+function daysLeft(date) {
+  if (!date) return null;
+  const d = new Date(date + "T00:00:00"); if (isNaN(d)) return null;
+  return Math.round((d - today()) / 86400000);
+}
+const fmtDate = date => { if (!date) return "Date à définir"; const d = new Date(date + "T00:00:00"); return isNaN(d) ? date : d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }); };
+const fmtHeure = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ""); return m ? `${+m[1]}h${m[2]}` : ""; };
+const quand = d => fmtDate(d.date) + (d.heure ? ` à ${fmtHeure(d.heure)}` : "");
+const note20 =(ok, total) => total ? Math.round(ok / total * 40) / 2 : 0;
+const fmtNote = n => String(n).replace(".", ",");
+const TYPES = { qcm: "QCM", vf: "Vrai / Faux", courte: "Réponse courte", carte: "Carte" };
+const qOf = dsId => S.quiz.filter(q => q.dsId === dsId).sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+const scoresOf = dsId => S.scores.filter(s => s.dsId === dsId).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+const mastery = qs => { if (!qs.length) return 0; return Math.round(qs.filter(q => q.dernier === true).length / qs.length * 100); };
+
+/* ---------- stockage : base partagée de l'artefact, sinon le navigateur ---------- */
+function localStore() {
+  const KEY = "revisions-ds-v1";
+  let data = { ds: {}, quiz: {}, scores: {}, fiches: {} };
+  try { const raw = localStorage.getItem(KEY); if (raw) data = Object.assign(data, JSON.parse(raw)); } catch (e) {}
+  const subs = {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+  const emit = col => (subs[col] || []).forEach(cb => cb(Object.entries(data[col]).map(([id, v]) => ({ id, ...v }))));
+  return {
+    kind: "local",
+    subscribe(col, cb) { (subs[col] = subs[col] || []).push(cb); setTimeout(() => emit(col), 0); },
+    async set(col, id, v) { data[col][id] = v; save(); emit(col); },
+    async update(col, id, v) { data[col][id] = Object.assign({}, data[col][id], v); save(); emit(col); },
+    async del(col, id) { delete data[col][id]; save(); emit(col); }
+  };
+}
+function dbStore(db) {
+  return {
+    kind: "db",
+    subscribe(col, cb, err) { return db.collection(col).onSnapshot(snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), err); },
+    set: (col, id, v) => db.collection(col).doc(id).set(v),
+    update: (col, id, v) => db.collection(col).doc(id).update(v),
+    del: (col, id) => db.collection(col).doc(id).delete()
+  };
+}
+async function write(fn) {
+  try { await fn(); }
+  catch (e) {
+    if (e && e.code === "unavailable") { await new Promise(r => setTimeout(r, 600 + Math.random() * 600)); try { await fn(); return; } catch (e2) { e = e2; } }
+    toast(e && e.code === "quota_exceeded" ? "Stockage plein : supprime d'anciens DS pour en ajouter." : "Enregistrement impossible. Vérifie ta connexion puis réessaie.");
+  }
+}
+
+/* ---------- démarrage (APK : tout est stocké sur le téléphone) ---------- */
+const SEEDED = "revids-seeded";
+async function start() {
+  store = localStore();
+  let firstRun = false;
+  try { firstRun = !localStorage.getItem(SEEDED); } catch (e) {}
+  if (firstRun) {
+    try { const r = await fetch("seed.json"); if (r.ok) await importPayload(await r.json(), true); } catch (e) {}
+    try { localStorage.setItem(SEEDED, "1"); } catch (e) {}
+  }
+  let pending = 4;
+  ["ds", "quiz", "scores", "fiches"].forEach(col => {
+    let first = true;
+    store.subscribe(col, docs => {
+      S[col] = docs;
+      if (first) { first = false; pending--; if (pending === 0) loaded = true; }
+      if (loaded && ["home", "ds", "fiches", "fiche"].includes(view.name)) render();
+    });
+  });
+  setupBackButton();
+  setupWeb();
+}
+
+/* ---------- version web (PWA) : hors ligne + stockage à garder ---------- */
+function setupWeb() {
+  if (isNative() || !/^https?:$/.test(location.protocol)) return;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+}
+
+/* ---------- import / export de fichiers ---------- */
+const plugin = name => { const C = window.Capacitor; if (!C) return null; return (C.Plugins && C.Plugins[name]) || (C.registerPlugin ? C.registerPlugin(name) : null); };
+const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+
+// Accepte : un fichier .revids ({format:"revids/1", ds, questions}), une liste de ceux-ci,
+// une fiche ({format:"revids/1", type:"fiche", fiche, blocs}),
+// ou une sauvegarde complète ({format:"revids-backup/1", ds:{}, quiz:{}, scores:{}, fiches:{}}).
+async function importPayload(obj, silent) {
+  if (Array.isArray(obj)) { let n = { ds: 0, q: 0, f: 0 }; for (const o of obj) { const r = await importPayload(o, true); n.ds += r.ds; n.q += r.q; n.f += r.f; } return n; }
+  if (!obj || typeof obj !== "object") throw new Error("format");
+  const fmt = String(obj.format || "");
+  if (fmt.startsWith("revids-backup/")) {
+    let n = { ds: 0, q: 0, f: 0 };
+    for (const col of ["ds", "quiz", "scores", "fiches"]) for (const [id, v] of Object.entries(obj[col] || {})) {
+      await store.set(col, id, v); if (col === "ds") n.ds++; if (col === "quiz") n.q++; if (col === "fiches") n.f++;
+    }
+    return n;
+  }
+  if (fmt.startsWith("revids/") && obj.type === "fiche") return importFiche(obj);
+  if (!fmt.startsWith("revids/") || !obj.ds || !Array.isArray(obj.questions)) throw new Error("format");
+  const titre = String(obj.ds.titre || "").trim() || "DS importé";
+  // Même titre et même date : on complète le DS existant au lieu d'en créer un deuxième
+  let d = S.ds.find(x => x.titre === titre && (x.date || "") === (obj.ds.date || ""));
+  let dsId = d ? d.id : uid(), n = { ds: 0, q: 0, f: 0 };
+  if (!d) {
+    await store.set("ds", dsId, { titre, matiere: String(obj.ds.matiere || ""), date: String(obj.ds.date || ""), heure: String(obj.ds.heure || ""), createdAt: new Date().toISOString() });
+    n.ds = 1;
+  }
+  const existing = new Set(S.quiz.filter(q => q.dsId === dsId).map(q => norm(q.question)));
+  const t0 = Date.now();
+  for (let i = 0; i < obj.questions.length; i++) {
+    const q = obj.questions[i] || {}, type = q.type;
+    const question = String(q.question || "").trim();
+    if (!question || !TYPES[type] || existing.has(norm(question))) continue;
+    const v = { dsId, type, question, explication: String(q.explication || ""), auteur: q.auteur === "moi" ? "moi" : "claude", createdAt: new Date(t0 + i).toISOString() };
+    if (type === "qcm") {
+      if (!Array.isArray(q.choix) || q.choix.length < 2) continue;
+      v.choix = q.choix.map(String); v.bonne = Math.max(0, Math.min(v.choix.length - 1, +q.bonne || 0));
+    } else if (type === "vf") {
+      const r = q.reponse !== undefined ? q.reponse : q.bonne;
+      v.reponse = r === true || /^(v|vrai|true)$/i.test(String(r));
+    } else { if (!q.reponse) continue; v.reponse = String(q.reponse); }
+    await store.set("quiz", uid() + i, v); existing.add(norm(question)); n.q++;
+  }
+  return n;
+}
+// Fiche : même titre et même matière qu'une fiche existante = remplacement (l'état « révisée » est gardé,
+// sauf si le fichier précise "revisee").
+const BLOCS = ["titre", "texte", "definition", "liste", "formule", "exemple", "attention", "tableau"];
+async function importFiche(obj) {
+  const m = obj.fiche && typeof obj.fiche === "object" ? obj.fiche : obj;
+  if (!Array.isArray(obj.blocs)) throw new Error("format");
+  const titre = String(m.titre || "").trim() || "Fiche importée", matiere = String(m.matiere || "").trim();
+  const blocs = obj.blocs.filter(b => b && typeof b === "object" && BLOCS.includes(b.type));
+  const old = S.fiches.find(x => (x.titre || "").trim() === titre && (x.matiere || "").trim() === matiere);
+  const v = { titre, matiere, chapitre: String(m.chapitre || "").trim(), date: String(m.date || ""), blocs,
+    revisee: typeof m.revisee === "boolean" ? m.revisee : old ? !!old.revisee : false,
+    createdAt: old && old.createdAt ? old.createdAt : new Date().toISOString() };
+  await store.set("fiches", old ? old.id : uid(), v);
+  return { ds: 0, q: 0, f: 1 };
+}
+async function importText(text) {
+  let obj;
+  try { obj = JSON.parse(text.replace(/^﻿/, "")); } catch (e) { throw new Error("json"); }
+  return importPayload(obj);
+}
+async function saveFile(name, text) {
+  const Fs = plugin("Filesystem"), Share = plugin("Share");
+  if (isNative() && Fs && Share) {
+    const w = await Fs.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" });
+    await Share.share({ title: name, files: [w.uri] });
+    return;
+  }
+  // Web (PWA iPhone) : feuille de partage du système (« Enregistrer dans Fichiers », Drive, mail…)
+  try {
+    const file = new File([text], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function backup() {
+  const pack = col => Object.fromEntries(S[col].map(({ id, ...v }) => [id, v]));
+  return JSON.stringify({ format: "revids-backup/1", exportedAt: new Date().toISOString(), ds: pack("ds"), quiz: pack("quiz"), scores: pack("scores"), fiches: pack("fiches") }, null, 1);
+}
+function dsFile(dsId) {
+  const d = S.ds.find(x => x.id === dsId);
+  const questions = qOf(dsId).map(q => {
+    const e = { type: q.type, question: q.question };
+    if (q.type === "qcm") { e.choix = q.choix; e.bonne = q.bonne; } else e.reponse = q.reponse;
+    if (q.explication) e.explication = q.explication;
+    if (q.auteur === "moi") e.auteur = "moi";
+    return e;
+  });
+  return JSON.stringify({ format: "revids/1", ds: { titre: d.titre, matiere: d.matiere || "", date: d.date || "", heure: d.heure || "" }, questions }, null, 2);
+}
+function ficheFile(id) {
+  const f = S.fiches.find(x => x.id === id);
+  return JSON.stringify({ format: "revids/1", type: "fiche", fiche: { titre: f.titre, matiere: f.matiere || "", chapitre: f.chapitre || "", date: f.date || "" }, blocs: f.blocs || [] }, null, 2);
+}
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "ds";
+
+function vTransfer() {
+  return `${header("Importer et sauvegarder", true)}
+  <div class="stack">
+    <div class="card stack">
+      <h2>Importer un DS ou une fiche</h2>
+      <p class="muted" style="margin:0">Choisis un ou plusieurs fichiers <b>.revids</b> préparés par Claude (DS ou fiches de révision), ou une sauvegarde RéviDS.</p>
+      <input type="file" id="f-file" multiple accept="*/*" hidden>
+      <button class="primary block" id="pickfile">Choisir un fichier</button>
+      <label for="f-paste" style="margin:4px 0 0">Ou colle le contenu du fichier</label>
+      <textarea id="f-paste" placeholder='{"format": "revids/1", …}'></textarea>
+      <button class="block" id="dopaste">Importer le texte collé</button>
+    </div>
+    <div class="card stack">
+      <h2>Sauvegarder</h2>
+      <p class="muted" style="margin:0">Tes DS, tes questions, tes notes et tes fiches sont stockés uniquement sur ce téléphone. Fais une sauvegarde de temps en temps (Drive, mail…) : elle se réimporte ici.</p>
+      <button class="block" id="dobackup">Exporter une sauvegarde</button>
+    </div>
+  </div>`;
+}
+after.transfer = () => {
+  const report = n => {
+    const parts = [];
+    if (n.ds) parts.push(`${n.ds} DS`);
+    if (n.q) parts.push(`${n.q} question${n.q > 1 ? "s" : ""}`);
+    if (n.f) parts.push(`${n.f} fiche${n.f > 1 ? "s" : ""}`);
+    toast(parts.length ? `Importé : ${parts.join(", ")}` : "Rien de nouveau : ces questions sont déjà là.");
+    if (n.f && !n.ds && !n.q) tab = "fiches"; else if ((n.ds || n.q) && !n.f) tab = "quiz";
+  };
+  const toList = () => go({ name: tab === "fiches" ? "fiches" : "home" });
+  const fail = e => toast(e && e.message === "json" ? "Ce fichier n'est pas un fichier RéviDS valide (JSON illisible)." : "Format non reconnu : il faut un fichier .revids ou une sauvegarde RéviDS.");
+  const fi = document.getElementById("f-file");
+  document.getElementById("pickfile").addEventListener("click", () => fi.click());
+  fi.addEventListener("change", async () => {
+    let tot = { ds: 0, q: 0, f: 0 };
+    for (const f of fi.files) { try { const n = await importText(await f.text()); tot.ds += n.ds; tot.q += n.q; tot.f += n.f || 0; } catch (e) { fail(e); fi.value = ""; return; } }
+    fi.value = ""; report(tot); toList();
+  });
+  document.getElementById("dopaste").addEventListener("click", async () => {
+    const t = document.getElementById("f-paste").value.trim(); if (!t) { toast("Colle d'abord le contenu d'un fichier."); return; }
+    try { report(await importText(t)); toList(); } catch (e) { fail(e); }
+  });
+  document.getElementById("dobackup").addEventListener("click", async () => {
+    const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    try { await saveFile(`revids-sauvegarde-${stamp}.json`, backup()); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Export impossible."); }
+  });
+};
+
+/* ---------- bouton retour d'Android ---------- */
+function setupBackButton() {
+  const App = plugin("App"); if (!App || !isNative()) return;
+  App.addListener("backButton", () => {
+    if (view.name === "home" || view.name === "fiches") { App.exitApp(); return; }
+    const b = app.querySelector('[data-act="back"],[data-act="quit"],[data-act="todss"]');
+    if (b) b.click(); else go({ name: tab === "fiches" ? "fiches" : "home" });
+  });
+}
+
+/* ---------- navigation ---------- */
+function go(v) {
+  if (v.name === "fiches" || v.name === "fiche") tab = "fiches";
+  else if (v.name !== "transfer") tab = "quiz";
+  view = v; render(); window.scrollTo(0, 0);
+}
+function toast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status");
+    t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:12px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center";
+    document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3200);
+}
+function header(title, back) {
+  return `<header class="top">${back ? `<button class="icon" data-act="back" aria-label="Retour">←</button>` : ""}<h1>${title}</h1></header>`;
+}
+
+/* ---------- rendu ---------- */
+function render() {
+  if (!loaded) return;
+  const fn = { home: vHome, ds: vDs, dsForm: vDsForm, qForm: vQForm, import: vImport, quiz: vQuiz, result: vResult, transfer: vTransfer, fiches: vFiches, fiche: vFiche }[view.name] || vHome;
+  const withTabs = ["home", "ds", "transfer", "fiches", "fiche"].includes(view.name);
+  app.innerHTML = fn() + (withTabs ? tabBar() : "");
+  app.classList.toggle("tabs", withTabs); document.body.classList.toggle("tabs", withTabs);
+  after[view.name] && after[view.name]();
+}
+
+function tabBar() {
+  const t = (id, label) => `<button data-act="tab" data-tab="${id}"${tab === id ? ' aria-current="page"' : ""}><span>${label}</span></button>`;
+  return `<nav class="tabbar" aria-label="Onglets"><div class="in">${t("quiz", "Quiz")}${t("fiches", "Fiches")}</div></nav>`;
+}
+
+/* ---------- filtres des listes (mémorisés) ---------- */
+const FKEY = "revids-filtres";
+const F = { quiz: { matiere: "", statut: "", ordre: "asc" }, fiches: { matiere: "", statut: "", ordre: "asc" } };
+try { const raw = JSON.parse(localStorage.getItem(FKEY) || "{}"); for (const k of ["quiz", "fiches"]) Object.assign(F[k], raw[k] || {}); } catch (e) {}
+const saveF = () => { try { localStorage.setItem(FKEY, JSON.stringify(F)); } catch (e) {} };
+// Un DS est « fait » quand sa date + heure est passée (sans heure : à la fin de la journée)
+const dsFait = d => { if (!d.date) return false; const t = new Date(`${d.date}T${/^\d{2}:\d{2}$/.test(d.heure || "") ? d.heure : "23:59"}:00`); return !isNaN(t) && t < new Date(); };
+const ficheFaite = f => f.revisee === true;
+const matieres = items => [...new Set(items.map(x => (x.matiere || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+function filtered(kind, items, fait) {
+  const f = F[kind];
+  if (f.matiere && !matieres(items).includes(f.matiere)) f.matiere = "";
+  const key = x => x.date ? x.date + "T" + (x.heure || (kind === "quiz" ? "99" : "")) : "";
+  return items.filter(x => (!f.matiere || (x.matiere || "").trim() === f.matiere) && (!f.statut || (f.statut === "fait") === fait(x)))
+    .sort((a, b) => {
+      const ka = key(a), kb = key(b);
+      if (!ka !== !kb) return ka ? -1 : 1; // sans date : toujours à la fin
+      return (f.ordre === "desc" ? kb.localeCompare(ka) : ka.localeCompare(kb)) || (a.createdAt || "").localeCompare(b.createdAt || "");
+    });
+}
+function filterBar(kind, items) {
+  const f = F[kind], o = (v, l, cur) => `<option value="${esc(v)}"${cur === v ? " selected" : ""}>${esc(l)}</option>`;
+  return `<div class="filters">
+    <select data-filter="matiere" data-kind="${kind}" aria-label="Matière">${o("", "Toutes", f.matiere)}${matieres(items).map(m => o(m, m, f.matiere)).join("")}</select>
+    <select data-filter="statut" data-kind="${kind}" aria-label="Statut">${o("", "Tous", f.statut)}${o("afaire", "À faire", f.statut)}${o("fait", "Fait", f.statut)}</select>
+    <select data-filter="ordre" data-kind="${kind}" aria-label="Ordre">${o("asc", "Date croissante", f.ordre)}${o("desc", "Date décroissante", f.ordre)}</select>
+  </div>`;
+}
+app.addEventListener("change", e => {
+  const s = e.target.closest("select[data-filter]"); if (!s) return;
+  F[s.dataset.kind][s.dataset.filter] = s.value; saveF(); render();
+});
+const noMatch = kind => `<div class="empty stack"><p class="muted" style="margin:0">Aucun${kind === "quiz" ? " DS" : "e fiche"} ne correspond à ces filtres.</p><button class="block" data-act="resetf" data-kind="${kind}">Tout afficher</button></div>`;
+
+function vHome() {
+  const list = filtered("quiz", S.ds, dsFait);
+  const cards = list.map(d => {
+    const n = daysLeft(d.date), qs = qOf(d.id), m = mastery(qs);
+    const badge = n === null ? `<div class="days">?<small>date</small></div>`
+      : n < 0 ? `<div class="days">✓<small>passé</small></div>`
+      : n === 0 ? `<div class="days soon"${d.heure ? ' style="font-size:.95rem"' : ""}>${d.heure ? esc(fmtHeure(d.heure)) : "J"}<small>auj.</small></div>`
+      : `<div class="days ${n <= 3 ? "soon" : ""}">J-${n}<small>${n === 1 ? "demain" : "jours"}</small></div>`;
+    return `<button class="ds ${dsFait(d) ? "past" : ""}" data-act="open" data-id="${esc(d.id)}">
+      ${badge}
+      <div class="t"><b>${esc(d.titre || "Sans titre")}</b><span>${d.heure ? `<b style="display:inline;font-family:var(--body);font-size:inherit;color:var(--ink)">${esc(fmtHeure(d.heure))}</b> · ` : ""}${esc(d.matiere || "")}${d.matiere ? " · " : ""}${qs.length} question${qs.length > 1 ? "s" : ""}</span>
+        <div class="bar" style="margin-top:8px"><i style="width:${m}%"></i></div></div>
+      <div class="mastery">${m}%<div class="muted" style="font-weight:400;font-size:.72rem">maîtrisé</div></div>
+    </button>`;
+  }).join("");
+  const next = S.ds.filter(d => !dsFait(d) && d.date).sort((a, b) => (a.date + (a.heure || "99")).localeCompare(b.date + (b.heure || "99")))[0];
+  return `${header('<span class="hl">RéviDS</span>')}
+  <div class="stack">
+    ${next ? `<p class="muted" style="margin:0">Prochain DS : <b style="color:var(--ink)">${esc(next.titre)}</b>, ${esc(quand(next))}.</p>` : ""}
+    ${S.ds.length ? filterBar("quiz", S.ds) : ""}
+    ${cards || (S.ds.length ? noMatch("quiz") : "") || `<div class="empty stack"><h2>Aucun DS pour l'instant</h2><p class="muted" style="margin:0">Crée ton premier DS, puis ajoute des questions ou envoie ton cours à Claude pour qu'il prépare le quiz.</p></div>`}
+    <button class="primary block" data-act="newds">+ Nouveau DS</button>
+    <button class="block" data-act="transfer">Importer un DS · Sauvegarder</button>
+  </div>`;
+}
+
+/* ----- fiches de révision ----- */
+// Seul **gras** est interprété, après échappement du HTML
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+function bloc(b) {
+  const t = b.texte;
+  switch (b.type) {
+    case "titre": return `<h3>${md(t)}</h3>`;
+    case "texte": return `<p>${md(t)}</p>`;
+    case "definition": return `<dl class="b-def"><dt>${md(b.terme)}</dt><dd>${md(t)}</dd></dl>`;
+    case "liste": return `<ul>${(Array.isArray(b.items) ? b.items : []).map(i => `<li>${md(i)}</li>`).join("")}</ul>`;
+    case "formule": return `<div class="b-formule">${esc(t)}</div>`;
+    case "exemple": return `<div class="b-box b-exemple"><span class="lbl">${md(b.titre || "Exemple")}</span><p>${md(t)}</p></div>`;
+    case "attention": return `<div class="b-box b-attention"><span class="lbl">⚠ ${md(b.titre || "Attention")}</span><p>${md(t)}</p></div>`;
+    case "tableau": {
+      const h = Array.isArray(b.entetes) ? b.entetes : [], rows = Array.isArray(b.lignes) ? b.lignes : [];
+      return `<div class="b-table"><table>${h.length ? `<thead><tr>${h.map(c => `<th>${md(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${rows.map(r => `<tr>${(Array.isArray(r) ? r : [r]).map(c => `<td>${md(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    }
+    default: return t ? `<p>${md(t)}</p>` : "";
+  }
+}
+function vFiches() {
+  const list = filtered("fiches", S.fiches, ficheFaite);
+  const cards = list.map(f => {
+    const d = f.date ? new Date(f.date + "T00:00:00") : null, ok = d && !isNaN(d);
+    const badge = `<div class="days ${f.revisee ? "done" : ""}">${ok ? d.getDate() : "–"}<small>${ok ? esc(d.toLocaleDateString("fr-FR", { month: "short" })) : "date"}</small></div>`;
+    const sub = [f.matiere, f.chapitre].filter(Boolean).map(esc).join(" · ");
+    return `<button class="ds" data-act="openf" data-id="${esc(f.id)}">
+      ${badge}
+      <div class="t"><b>${esc(f.titre || "Sans titre")}</b><span>${sub || "&nbsp;"}</span></div>
+      <span class="tag ${f.revisee ? "good" : "todo"}">${f.revisee ? "Révisée" : "À revoir"}</span>
+    </button>`;
+  }).join("");
+  const reste = S.fiches.filter(f => !f.revisee).length;
+  return `${header('<span class="hl">Fiches</span>')}
+  <div class="stack">
+    ${S.fiches.length ? `<p class="muted" style="margin:0">${reste ? `<b style="color:var(--ink)">${reste}</b> fiche${reste > 1 ? "s" : ""} à revoir sur ${S.fiches.length}.` : "Toutes tes fiches sont révisées."}</p>` : ""}
+    ${S.fiches.length ? filterBar("fiches", S.fiches) : ""}
+    ${cards || (S.fiches.length ? noMatch("fiches") : "") || `<div class="empty stack"><h2>Aucune fiche pour l'instant</h2><p class="muted" style="margin:0">Demande à Claude une fiche de révision sur ton cours, puis importe le fichier <b>.revids</b> ici.</p></div>`}
+    <button class="block" data-act="transfer">Importer une fiche · Sauvegarder</button>
+  </div>`;
+}
+function vFiche() {
+  const f = S.fiches.find(x => x.id === view.id);
+  if (!f) return `${header("Fiche introuvable", true)}<div class="empty"><p>Cette fiche a été supprimée.</p></div>`;
+  const sub = [f.chapitre, f.date ? fmtDate(f.date) : ""].filter(Boolean).map(esc).join(" · ");
+  const body = (f.blocs || []).map(bloc).join("");
+  return `${header(esc(f.titre || "Sans titre"), true)}
+  <div class="stack">
+    <div><div class="eyebrow">${esc(f.matiere || "Matière")}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>
+    <div class="row"><span class="tag ${f.revisee ? "good" : "todo"}">${f.revisee ? "✓ Révisée" : "À revoir"}</span></div>
+    <article class="card fiche">${body || `<p class="muted">Cette fiche est vide.</p>`}</article>
+    ${f.revisee ? `<button class="block" data-act="revise">À revoir</button>` : `<button class="primary block" data-act="revise">Marquer comme révisée</button>`}
+    <div class="row"><button class="ghost" data-act="sharef">Partager la fiche (.revids)</button></div>
+    <button class="danger block" data-act="delf">Supprimer la fiche</button>
+  </div>`;
+}
+
+function vDs() {
+  const d = S.ds.find(x => x.id === view.id);
+  if (!d) return `${header("DS introuvable", true)}<div class="empty"><p>Ce DS a été supprimé.</p></div>`;
+  const qs = qOf(d.id), sc = scoresOf(d.id), m = mastery(qs);
+  const errs = qs.filter(q => q.dernier === false).length;
+  const last = sc.slice(-6);
+  const n = daysLeft(d.date);
+  const h = d.heure ? ` à ${fmtHeure(d.heure)}` : "";
+  const when = n === null ? "Date à définir" : n < 0 ? `Passé (${quand(d)})` : n === 0 ? `Aujourd'hui${h} !` : `${quand(d)} · J-${n}`;
+  const items = qs.map(q => `<div class="qitem">
+      <span class="dot ${q.dernier === true ? "ok" : q.dernier === false ? "ko" : ""}" title="${q.dernier === true ? "Réussie la dernière fois" : q.dernier === false ? "Ratée la dernière fois" : "Jamais vue"}"></span>
+      <div class="q"><p>${esc(q.question)}</p><div class="row"><span class="tag">${TYPES[q.type] || q.type}</span>${q.auteur === "claude" ? `<span class="tag claude">Claude</span>` : `<span class="tag">Toi</span>`}${q.vu ? `<span class="tag">${q.ok || 0}/${q.vu} réussies</span>` : ""}</div></div>
+      <button class="ghost" data-act="editq" data-id="${esc(q.id)}" aria-label="Modifier la question">Modifier</button>
+    </div>`).join("");
+  return `${header(esc(d.titre || "Sans titre"), true)}
+  <div class="stack">
+    <div><div class="eyebrow">${esc(d.matiere || "Matière")}</div><div class="muted">${esc(when)}</div></div>
+    <div class="stats">
+      <div class="stat"><b>${qs.length}</b><span>questions</span></div>
+      <div class="stat"><b>${m}%</b><span>maîtrisé</span></div>
+      <div class="stat"><b>${last.length ? fmtNote(last[last.length - 1].note) : "–"}</b><span>dernière note /20</span></div>
+    </div>
+    ${last.length > 1 ? `<div><div class="eyebrow" style="margin-bottom:6px">Tes dernières notes</div><div class="grades">${last.map(s => `<span class="grade">${fmtNote(s.note)}</span>`).join("")}</div></div>` : ""}
+    <button class="primary block" data-act="play" ${qs.length ? "" : "disabled"}>Lancer le quiz (${qs.length})</button>
+    ${errs ? `<button class="block" data-act="playerr">Revoir mes ${errs} erreur${errs > 1 ? "s" : ""}</button>` : ""}
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px"><h2>Questions</h2></div>
+      ${items || `<p class="muted">Pas encore de question. Ajoute-en une, colle-en plusieurs d'un coup, ou envoie ton cours à Claude.</p>`}
+    </div>
+    <div class="row"><button style="flex:1" data-act="addq">+ Question</button><button style="flex:1" data-act="import">Coller plusieurs</button></div>
+    <div class="row"><button class="ghost" data-act="editds">Modifier le DS</button><button class="ghost" data-act="sharedds">Partager ce DS (.revids)</button></div>
+  </div>`;
+}
+
+function vDsForm() {
+  const d = view.id ? S.ds.find(x => x.id === view.id) || {} : {};
+  return `${header(view.id ? "Modifier le DS" : "Nouveau DS", true)}
+  <form class="stack" id="dsf">
+    <div><label for="f-titre">Titre</label><input type="text" id="f-titre" required placeholder="ex. DS n°3 – Comptabilité" value="${esc(d.titre || "")}"></div>
+    <div><label for="f-matiere">Matière</label><input type="text" id="f-matiere" placeholder="ex. Gestion, Maths, CGE…" value="${esc(d.matiere || "")}"></div>
+    <div class="row" style="flex-wrap:nowrap">
+      <div style="flex:3;min-width:0"><label for="f-date">Date du DS</label><input type="date" id="f-date" value="${esc(d.date || "")}"></div>
+      <div style="flex:2;min-width:0"><label for="f-heure">Heure</label><input type="time" id="f-heure" value="${esc(d.heure || "")}"></div>
+    </div>
+    <button class="primary block" type="submit">${view.id ? "Enregistrer" : "Créer le DS"}</button>
+    ${view.id ? `<button type="button" class="danger block" id="delds">Supprimer ce DS et ses questions</button>` : ""}
+  </form>`;
+}
+after.dsForm = () => {
+  const f = document.getElementById("dsf");
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const titre = f.querySelector("#f-titre").value.trim();
+    if (!titre) { toast("Donne un titre à ton DS."); return; }
+    const v = { titre, matiere: f.querySelector("#f-matiere").value.trim(), date: f.querySelector("#f-date").value, heure: f.querySelector("#f-heure").value };
+    if (view.id) { const id = view.id; await write(() => store.update("ds", id, v)); go({ name: "ds", id }); }
+    else { const id = uid(); await write(() => store.set("ds", id, { ...v, createdAt: new Date().toISOString() })); go({ name: "ds", id }); }
+  });
+  const del = document.getElementById("delds");
+  if (del) del.addEventListener("click", async () => {
+    if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Appuie encore pour confirmer"; return; }
+    const id = view.id;
+    for (const q of qOf(id)) await write(() => store.del("quiz", q.id));
+    for (const s of scoresOf(id)) await write(() => store.del("scores", s.id));
+    await write(() => store.del("ds", id));
+    toast("DS supprimé"); go({ name: "home" });
+  });
+};
+
+/* ----- formulaire question ----- */
+let qDraft = null;
+function vQForm() {
+  if (!qDraft) {
+    const q = view.qid ? S.quiz.find(x => x.id === view.qid) : null;
+    qDraft = q ? { type: q.type, question: q.question, choix: (q.choix || ["", ""]).slice(), bonne: q.bonne ?? 0, reponse: q.reponse ?? "", vf: q.type === "vf" ? q.reponse === true : true, explication: q.explication || "" }
+               : { type: "qcm", question: "", choix: ["", "", ""], bonne: 0, reponse: "", vf: true, explication: "" };
+  }
+  const t = qDraft.type;
+  let specific = "";
+  if (t === "qcm") specific = `<div><label>Choix <span class="muted" style="font-weight:400">(coche la bonne réponse)</span></label><div class="stack" style="gap:8px">
+    ${qDraft.choix.map((c, i) => `<div class="choice"><button type="button" class="radio" data-good="${i}" aria-pressed="${qDraft.bonne === i}" aria-label="Bonne réponse ${i + 1}">${qDraft.bonne === i ? "✓" : ""}</button><input type="text" id="f-c${i}" data-choice="${i}" value="${esc(c)}" placeholder="Choix ${i + 1}">${qDraft.choix.length > 2 ? `<button type="button" class="icon" data-rm="${i}" aria-label="Retirer ce choix">×</button>` : ""}</div>`).join("")}
+    ${qDraft.choix.length < 6 ? `<button type="button" class="ghost" data-addc>+ Ajouter un choix</button>` : ""}</div></div>`;
+  else if (t === "vf") specific = `<div><label>Bonne réponse</label><div class="row"><button type="button" style="flex:1" data-vf="1" class="${qDraft.vf ? "primary" : ""}">Vrai</button><button type="button" style="flex:1" data-vf="0" class="${!qDraft.vf ? "primary" : ""}">Faux</button></div></div>`;
+  else if (t === "courte") specific = `<div><label for="f-rep">Réponse attendue</label><input type="text" id="f-rep" value="${esc(qDraft.reponse)}" placeholder="ex. 4 | quatre"><p class="muted" style="font-size:.85rem;margin:6px 0 0">Sépare plusieurs réponses acceptées par <b>|</b>. Majuscules et accents sont ignorés.</p></div>`;
+  else specific = `<div><label for="f-rep">Réponse au dos de la carte</label><textarea id="f-rep" placeholder="La définition, la formule…">${esc(qDraft.reponse)}</textarea></div>`;
+  return `${header(view.qid ? "Modifier la question" : "Nouvelle question", true)}
+  <form class="stack" id="qf">
+    <div><label>Type</label><div class="seg">${Object.entries(TYPES).map(([k, v]) => `<button type="button" data-type="${k}" aria-pressed="${t === k}">${v === "Réponse courte" ? "Courte" : v}</button>`).join("")}</div></div>
+    <div><label for="f-q">Question</label><textarea id="f-q" placeholder="Écris ta question">${esc(qDraft.question)}</textarea></div>
+    ${specific}
+    <div><label for="f-exp">Explication <span class="muted" style="font-weight:400">(facultatif, affichée après la réponse)</span></label><textarea id="f-exp" style="min-height:70px">${esc(qDraft.explication)}</textarea></div>
+    <div class="foot stack" style="gap:8px">
+      <button class="primary block" type="submit">${view.qid ? "Enregistrer" : "Ajouter la question"}</button>
+      ${view.qid ? `<button type="button" class="danger block" id="delq">Supprimer la question</button>` : `<button type="button" class="block" id="addmore">Ajouter et en écrire une autre</button>`}
+    </div>
+  </form>`;
+}
+function readDraft() {
+  const f = document.getElementById("qf"); if (!f) return;
+  qDraft.question = f.querySelector("#f-q").value;
+  qDraft.explication = f.querySelector("#f-exp").value;
+  f.querySelectorAll("[data-choice]").forEach(i => qDraft.choix[+i.dataset.choice] = i.value);
+  const r = f.querySelector("#f-rep"); if (r) qDraft.reponse = r.value;
+}
+after.qForm = () => {
+  const f = document.getElementById("qf");
+  f.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.type === "submit") return;
+    if (b.dataset.type) { readDraft(); qDraft.type = b.dataset.type; render(); }
+    else if (b.dataset.good !== undefined) { readDraft(); qDraft.bonne = +b.dataset.good; render(); }
+    else if (b.dataset.rm !== undefined) { readDraft(); const i = +b.dataset.rm; qDraft.choix.splice(i, 1); if (qDraft.bonne >= qDraft.choix.length || qDraft.bonne === i) qDraft.bonne = 0; else if (qDraft.bonne > i) qDraft.bonne--; render(); }
+    else if (b.hasAttribute("data-addc")) { readDraft(); qDraft.choix.push(""); render(); }
+    else if (b.dataset.vf !== undefined) { readDraft(); qDraft.vf = b.dataset.vf === "1"; render(); }
+  });
+  const save = async more => {
+    readDraft();
+    const d = qDraft, question = d.question.trim();
+    if (!question) { toast("Écris la question."); return; }
+    const v = { dsId: view.dsId, type: d.type, question, explication: d.explication.trim() };
+    if (d.type === "qcm") {
+      const choix = d.choix.map(c => c.trim());
+      if (choix.filter(Boolean).length < 2 || !choix[d.bonne]) { toast("Il faut au moins 2 choix, dont la bonne réponse."); return; }
+      const good = choix[d.bonne]; v.choix = choix.filter(Boolean); v.bonne = v.choix.indexOf(good);
+    } else if (d.type === "vf") v.reponse = d.vf;
+    else { if (!d.reponse.trim()) { toast("Écris la réponse attendue."); return; } v.reponse = d.reponse.trim(); }
+    if (view.qid) { const id = view.qid; await write(() => store.update("quiz", id, v)); }
+    else { const id = uid(); await write(() => store.set("quiz", id, { ...v, auteur: "moi", createdAt: new Date().toISOString() })); }
+    if (more) { toast("Question ajoutée"); qDraft = { type: d.type, question: "", choix: d.type === "qcm" ? ["", "", ""] : ["", ""], bonne: 0, reponse: "", vf: true, explication: "" }; render(); f.scrollIntoView && window.scrollTo(0, 0); }
+    else { qDraft = null; go({ name: "ds", id: view.dsId }); }
+  };
+  f.addEventListener("submit", e => { e.preventDefault(); save(false); });
+  const more = document.getElementById("addmore"); if (more) more.addEventListener("click", () => save(true));
+  const del = document.getElementById("delq");
+  if (del) del.addEventListener("click", async () => {
+    if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Appuie encore pour confirmer"; return; }
+    const id = view.qid; await write(() => store.del("quiz", id)); qDraft = null; toast("Question supprimée"); go({ name: "ds", id: view.dsId });
+  });
+};
+
+/* ----- import en lot ----- */
+function parseBulk(text) {
+  const blocks = text.replace(/\r/g, "").split(/\n\s*\n/).map(b => b.split("\n").map(l => l.trim()).filter(Boolean)).filter(b => b.length);
+  const out = []; let skipped = 0;
+  for (const b of blocks) {
+    const question = b[0].replace(/^(q\s*[:.)-]|\d+\s*[.)-])\s*/i, "").trim();
+    const choix = [], exp = []; let bonne = -1, rep = null, carte = null;
+    for (const l of b.slice(1)) {
+      if (/^\+\s*/.test(l)) { if (bonne < 0) bonne = choix.length; choix.push(l.replace(/^\+\s*/, "")); }
+      else if (/^-\s+/.test(l)) choix.push(l.replace(/^-\s+/, ""));
+      else if (/^=\s*/.test(l)) rep = l.replace(/^=\s*/, "");
+      else if (/^~\s*/.test(l)) carte = (carte ? carte + "\n" : "") + l.replace(/^~\s*/, "");
+      else if (/^\?\s*/.test(l)) exp.push(l.replace(/^\?\s*/, ""));
+      else if (carte !== null) carte += "\n" + l;
+    }
+    const base = { question, explication: exp.join("\n") };
+    if (choix.length >= 2 && bonne >= 0) out.push({ ...base, type: "qcm", choix, bonne });
+    else if (rep !== null && /^(v|vrai|f|faux)$/i.test(rep)) out.push({ ...base, type: "vf", reponse: /^v/i.test(rep) });
+    else if (rep) out.push({ ...base, type: "courte", reponse: rep });
+    else if (carte) out.push({ ...base, type: "carte", reponse: carte });
+    else skipped++;
+  }
+  return { out, skipped };
+}
+function vImport() {
+  return `${header("Coller plusieurs questions", true)}
+  <div class="stack">
+    <p class="muted" style="margin:0">Une question par paragraphe, séparés par une ligne vide. Les symboles en début de ligne disent ce que c'est :</p>
+    <pre class="fmt">Quel est le résultat de 2³ ?
+- 6
++ 8
+- 9
+? 2 × 2 × 2 = 8
+
+La TVA normale en France est de 20 %.
+= vrai
+
+Formule du taux de marque ?
+= (PV HT − CA HT) / PV HT
+
+Définis le seuil de rentabilité.
+~ Chiffre d'affaires pour lequel
+~ le résultat est nul.</pre>
+    <p class="muted" style="margin:0;font-size:.9rem"><b>+</b> bonne réponse et <b>-</b> mauvaise (QCM) · <b>= vrai / faux</b> · <b>=</b> réponse courte · <b>~</b> carte · <b>?</b> explication</p>
+    <div><label for="f-bulk">Tes questions</label><textarea id="f-bulk" style="min-height:200px">${esc(view.text || "")}</textarea></div>
+    <p class="muted" id="bulkinfo" style="margin:0">Colle ou écris tes questions ci-dessus.</p>
+    <button class="primary block" id="dobulk" disabled>Importer</button>
+  </div>`;
+}
+after.import = () => {
+  const ta = document.getElementById("f-bulk"), info = document.getElementById("bulkinfo"), btn = document.getElementById("dobulk");
+  const upd = () => {
+    view.text = ta.value; const { out, skipped } = parseBulk(ta.value);
+    btn.disabled = !out.length; btn.textContent = out.length ? `Importer ${out.length} question${out.length > 1 ? "s" : ""}` : "Importer";
+    info.textContent = ta.value.trim() ? `${out.length} reconnue${out.length > 1 ? "s" : ""}${skipped ? ` · ${skipped} ignorée${skipped > 1 ? "s" : ""} (format non reconnu)` : ""}` : "Colle ou écris tes questions ci-dessus.";
+  };
+  ta.addEventListener("input", upd); upd();
+  btn.addEventListener("click", async () => {
+    const { out } = parseBulk(ta.value); btn.disabled = true;
+    const t0 = Date.now();
+    for (let i = 0; i < out.length; i++) { const id = uid(); const v = { ...out[i], dsId: view.dsId, auteur: "moi", createdAt: new Date(t0 + i).toISOString() }; await write(() => store.set("quiz", id, v)); }
+    toast(`${out.length} question${out.length > 1 ? "s" : ""} ajoutée${out.length > 1 ? "s" : ""}`); go({ name: "ds", id: view.dsId });
+  });
+};
+
+/* ----- quiz ----- */
+let Q = null;
+function startQuiz(dsId, onlyErrors) {
+  let qs = qOf(dsId); if (onlyErrors) qs = qs.filter(q => q.dernier === false);
+  if (!qs.length) return;
+  Q = { dsId, onlyErrors, items: shuffle(qs).map(q => ({ q, order: q.type === "qcm" ? shuffle(q.choix.map((_, i) => i)) : null })), i: 0, results: [], phase: "ask", picked: null, typed: "", flipped: false };
+  go({ name: "quiz" });
+}
+function check(item, ans) {
+  const q = item.q;
+  if (q.type === "qcm") return ans === q.bonne;
+  if (q.type === "vf") return ans === (q.reponse === true);
+  if (q.type === "courte") { const a = norm(ans); return !!a && String(q.reponse).split("|").some(r => norm(r) === a); }
+  return ans === true;
+}
+function vQuiz() {
+  const it = Q.items[Q.i], q = it.q, total = Q.items.length, fb = Q.phase === "feedback";
+  const last = Q.results[Q.results.length - 1];
+  let body = "";
+  if (q.type === "qcm") body = `<div class="stack" style="gap:8px">${it.order.map(ci => {
+      let cls = ""; if (fb) { if (ci === q.bonne) cls = "right"; else if (ci === Q.picked) cls = "wrong"; }
+      return `<button class="opt ${cls}" data-pick="${ci}" ${fb ? "disabled" : ""}>${esc(q.choix[ci])}</button>`; }).join("")}</div>`;
+  else if (q.type === "vf") body = `<div class="row">${[[true, "Vrai"], [false, "Faux"]].map(([v, l]) => {
+      let cls = ""; if (fb) { if (v === (q.reponse === true)) cls = "right"; else if (v === Q.picked) cls = "wrong"; }
+      return `<button class="opt ${cls}" style="flex:1;text-align:center;font-weight:700" data-vfp="${v ? 1 : 0}" ${fb ? "disabled" : ""}>${l}</button>`; }).join("")}</div>`;
+  else if (q.type === "courte") body = fb ? `<div class="card"><div class="eyebrow">Ta réponse</div><div style="overflow-wrap:anywhere">${esc(Q.typed) || "<span class='muted'>(vide)</span>"}</div></div>`
+      : `<form id="sf" class="stack" style="gap:8px"><input type="text" id="f-ans" autocomplete="off" autocapitalize="off" placeholder="Ta réponse" value="${esc(Q.typed)}"><button class="primary block" type="submit">Valider</button></form>`;
+  else body = !Q.flipped ? `<button class="primary block" data-flip>Voir la réponse</button>`
+      : `<div class="flash">${esc(q.reponse)}</div>${fb ? "" : `<div class="row"><button style="flex:1" class="danger" data-self="0">Je ne savais pas</button><button style="flex:1" class="primary" data-self="1">Je savais</button></div>`}`;
+  let feedback = "";
+  if (fb) {
+    const ok = last.ok;
+    const expected = q.type === "courte" && !ok ? `\nRéponse attendue : ${String(q.reponse).split("|")[0].trim()}` : "";
+    feedback = `<div class="feedback ${ok ? "ok" : "ko"}"><b class="h">${ok ? "Bonne réponse" : "Raté"}</b>${esc((expected + (q.explication ? "\n" + q.explication : "")).trim())}</div>
+      ${q.type === "courte" && !ok ? `<button class="ghost" data-override>J'avais bon (compter juste)</button>` : ""}
+      <div class="foot"><button class="primary block" data-next>${Q.i + 1 < total ? "Question suivante" : "Voir ma note"}</button></div>`;
+  }
+  return `<header class="top"><button class="icon" data-act="quit" aria-label="Quitter le quiz">×</button><div class="progress"><i style="width:${(Q.i + (fb ? 1 : 0)) / total * 100}%"></i></div><span class="muted" style="font-variant-numeric:tabular-nums;font-weight:700">${Q.i + 1}/${total}</span></header>
+  <div class="stack">
+    <div class="row"><span class="tag">${TYPES[q.type]}</span>${Q.onlyErrors ? `<span class="tag">Erreurs</span>` : ""}</div>
+    <div class="question">${esc(q.question)}</div>
+    ${body}${feedback}
+  </div>`;
+}
+function answer(ans) {
+  const it = Q.items[Q.i]; const ok = check(it, ans);
+  Q.results.push({ id: it.q.id, ok }); Q.phase = "feedback";
+  const q = it.q; write(() => store.update("quiz", q.id, { vu: (q.vu || 0) + 1, ok: (q.ok || 0) + (ok ? 1 : 0), dernier: ok }));
+  render();
+}
+after.quiz = () => {
+  const sf = document.getElementById("sf");
+  if (sf) { const inp = sf.querySelector("#f-ans"); inp.focus({ preventScroll: true }); sf.addEventListener("submit", e => { e.preventDefault(); Q.typed = inp.value; answer(inp.value); }); }
+};
+function vResult() {
+  const ok = Q.results.filter(r => r.ok).length, total = Q.results.length, n = note20(ok, total);
+  const wrong = Q.results.filter(r => !r.ok).length;
+  const msg = n >= 16 ? "Excellent, tu es prêt·e." : n >= 12 ? "Solide. Revois tes erreurs pour assurer." : n >= 10 ? "La moyenne est là, il reste des points à aller chercher." : "Pas encore. Relis ton cours puis refais tes erreurs.";
+  return `${header("Résultat")}
+  <div class="stack center" style="padding-top:16px">
+    <div><span class="bignote">${fmtNote(n)}<small>/20</small></span></div>
+    <p style="margin:0"><b>${ok}</b> bonne${ok > 1 ? "s" : ""} réponse${ok > 1 ? "s" : ""} sur ${total}</p>
+    <p class="muted" style="margin:0">${msg}</p>
+    ${wrong ? `<button class="primary block" data-act="playerr">Refaire mes ${wrong} erreur${wrong > 1 ? "s" : ""}</button>` : ""}
+    <button class="block" data-act="play">Refaire tout le quiz</button>
+    <button class="ghost block" data-act="todss">Retour au DS</button>
+  </div>`;
+}
+
+/* ---------- clics ---------- */
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === "back") {
+    if (view.name === "fiche") go({ name: "fiches" });
+    else if (view.name === "transfer") go({ name: tab === "fiches" ? "fiches" : "home" });
+    else if (view.name === "ds" || (view.name === "dsForm" && !view.id)) go({ name: "home" });
+    else if (view.name === "dsForm") go({ name: "ds", id: view.id });
+    else if (view.name === "qForm" || view.name === "import") { qDraft = null; go({ name: "ds", id: view.dsId }); }
+    else go({ name: "home" });
+  }
+  else if (a === "tab") go({ name: b.dataset.tab === "fiches" ? "fiches" : "home" });
+  else if (a === "resetf") { const k = b.dataset.kind; F[k].matiere = ""; F[k].statut = ""; saveF(); render(); }
+  else if (a === "openf") go({ name: "fiche", id: b.dataset.id });
+  else if (a === "revise") { const f = S.fiches.find(x => x.id === view.id); if (f) { const v = !f.revisee; write(() => store.update("fiches", f.id, { revisee: v })).then(() => toast(v ? "Fiche marquée comme révisée" : "Fiche remise à revoir")); } }
+  else if (a === "sharef") { const f = S.fiches.find(x => x.id === view.id); saveFile(`${slug(f.titre)}.revids`, ficheFile(view.id)).catch(e => { if (!/cancel/i.test(String(e && e.message))) toast("Partage impossible."); }); }
+  else if (a === "delf") {
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Appuie encore pour confirmer"; return; }
+    const id = view.id; write(() => store.del("fiches", id)).then(() => { toast("Fiche supprimée"); go({ name: "fiches" }); });
+  }
+  else if (a === "open") go({ name: "ds", id: b.dataset.id });
+  else if (a === "newds") go({ name: "dsForm" });
+  else if (a === "transfer") go({ name: "transfer" });
+  else if (a === "sharedds") { const d = S.ds.find(x => x.id === view.id); saveFile(`${slug(d.titre)}.revids`, dsFile(view.id)).catch(e => { if (!/cancel/i.test(String(e && e.message))) toast("Partage impossible."); }); }
+  else if (a === "editds") go({ name: "dsForm", id: view.id });
+  else if (a === "addq") { qDraft = null; go({ name: "qForm", dsId: view.id }); }
+  else if (a === "editq") { qDraft = null; go({ name: "qForm", dsId: view.id, qid: b.dataset.id }); }
+  else if (a === "import") go({ name: "import", dsId: view.id });
+  else if (a === "play") startQuiz(view.name === "result" ? Q.dsId : view.id, false);
+  else if (a === "playerr") {
+    if (view.name === "result") { const ids = new Set(Q.results.filter(r => !r.ok).map(r => r.id)); const dsId = Q.dsId;
+      const qs = qOf(dsId).filter(q => ids.has(q.id));
+      Q = { dsId, onlyErrors: true, items: shuffle(qs).map(q => ({ q, order: q.type === "qcm" ? shuffle(q.choix.map((_, i) => i)) : null })), i: 0, results: [], phase: "ask", picked: null, typed: "", flipped: false };
+      if (qs.length) go({ name: "quiz" }); }
+    else startQuiz(view.id, true);
+  }
+  else if (a === "quit") { const id = Q.dsId; Q = null; go({ name: "ds", id }); }
+  else if (a === "todss") go({ name: "ds", id: Q.dsId });
+  else if (view.name === "quiz") {
+    if (b.dataset.pick !== undefined && Q.phase === "ask") { Q.picked = +b.dataset.pick; answer(Q.picked); }
+    else if (b.dataset.vfp !== undefined && Q.phase === "ask") { Q.picked = b.dataset.vfp === "1"; answer(Q.picked); }
+    else if (b.hasAttribute("data-flip")) { Q.flipped = true; render(); }
+    else if (b.dataset.self !== undefined && Q.phase === "ask") answer(b.dataset.self === "1");
+    else if (b.hasAttribute("data-override")) {
+      const r = Q.results[Q.results.length - 1]; if (r.ok) return; r.ok = true;
+      const q = Q.items[Q.i].q; write(() => store.update("quiz", q.id, { ok: (q.ok || 0) + 1, dernier: true })); render();
+    }
+    else if (b.hasAttribute("data-next")) {
+      if (Q.i + 1 < Q.items.length) { Q.i++; Q.phase = "ask"; Q.picked = null; Q.typed = ""; Q.flipped = false; render(); window.scrollTo(0, 0); }
+      else {
+        const ok = Q.results.filter(r => r.ok).length, total = Q.results.length, id = uid();
+        write(() => store.set("scores", id, { dsId: Q.dsId, date: new Date().toISOString(), ok, total, note: note20(ok, total), erreurs: !!Q.onlyErrors }));
+        go({ name: "result" });
+      }
+    }
+  }
+});
+
+start();
+})();
+</script>
+
+</body>
+</html>
