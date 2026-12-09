@@ -59,6 +59,8 @@ Une fiche peut contenir des **images** (appui pour agrandir).
 - **Importer** : onglet Quiz ou Fiches › « Importer… · Sauvegarder » › choisir un ou plusieurs fichiers `.revids` (ou coller leur contenu).
   Sur iPhone, enregistrer d'abord le fichier dans l'app **Fichiers**.
 - **Partager** un DS ou une fiche : bouton sur sa page, crée un fichier `.revids`.
+- **Dossier de synchro** (Android uniquement) : « Importer… › Dossier de synchro › Choisir un dossier ». Les fichiers `.revids` et `.json` nouveaux ou modifiés dans ce dossier sont importés tout seuls à l'ouverture de l'appli et à chaque retour dedans. Supprimer un fichier du dossier ne supprime rien dans l'appli ; les sauvegardes ne sont jamais importées automatiquement. Sur iPhone : utiliser l'import (plusieurs fichiers possibles).
+- **Supprimer plusieurs éléments** : appui long sur un DS ou une fiche (ou bouton « Sélectionner »), cocher, puis « Supprimer ». Un DS part avec ses questions et ses notes, une fiche avec ses images. Le bandeau « Annuler » restaure tout pendant 6 secondes.
 - **Sauvegarder** : « Exporter une sauvegarde » crée un fichier `revids-sauvegarde-AAAA-MM-JJ.json` (DS, questions, notes et fiches), à garder sur Drive, par mail… Il se réimporte par le même bouton, aussi d'un téléphone à l'autre (Android ↔ iPhone).
 
 > Les données sont **uniquement sur le téléphone**. Supprimer l'appli (ou les données de Safari pour ce site) efface tout : exporter une sauvegarde avant.

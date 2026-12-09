@@ -176,6 +176,29 @@ input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--car
 .b-figure.missing img{display:none}
 .zoom{position:fixed;inset:0;z-index:30;background:rgba(5,8,15,.94);display:grid;place-items:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;object-fit:contain}
+/* Sélection multiple, confirmation, bandeau « Annuler », dossier de synchro */
+.ds{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ds.selm{grid-template-columns:auto auto 1fr auto}
+.selbox{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:800;font-size:.95rem;color:var(--accent-ink)}
+.ds.selm[aria-pressed=true]{opacity:1}
+.ds[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ds[aria-pressed=true] .selbox{background:var(--accent);border-color:var(--accent)}
+header.top .selbtn{min-height:40px;padding:8px 12px;font-size:.9rem}
+.selbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
+.selbar .in{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;max-width:560px;margin:0 auto}
+.selbar .n{font-family:var(--display);font-weight:800;font-variant-numeric:tabular-nums;padding-left:4px}
+.selbar button{min-height:44px;padding:10px 12px;font-size:.92rem}
+.selbar .ghost{color:var(--ink);background:var(--chip)}
+#app.tabs.sel{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+body.sel #toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
+.sheet-bg{position:fixed;inset:0;z-index:25;background:rgba(5,8,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet{background:var(--card);border-radius:18px;padding:20px;max-width:528px;width:100%;display:flex;flex-direction:column;gap:12px}
+.sheet h2{font-size:1.2rem}
+.sheet p{margin:0}
+.undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--ink);color:var(--paper);border-radius:12px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 16px;font-weight:700;max-width:calc(100% - 32px);width:max-content}
+.undo button{background:transparent;color:var(--marker);min-height:40px;padding:8px 12px}
+body:not(.tabs) .undo{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.syncinfo{font-size:.88rem;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -245,7 +268,10 @@ function localStore() {
     async set(col, id, v) { data[col][id] = v; save(); emit(col); },
     async update(col, id, v) { data[col][id] = Object.assign({}, data[col][id], v); save(); emit(col); },
     async del(col, id) { delete data[col][id]; save(); emit(col); },
-    async updateMany(col, patches) { for (const [id, v] of patches) if (data[col][id]) data[col][id] = Object.assign({}, data[col][id], v); save(); emit(col); }
+    async updateMany(col, patches) { for (const [id, v] of patches) if (data[col][id]) data[col][id] = Object.assign({}, data[col][id], v); save(); emit(col); },
+    // Suppression multiple et restauration (« Annuler ») : une seule écriture par collection
+    async delMany(col, ids) { for (const id of ids) delete data[col][id]; save(); emit(col); },
+    async setMany(col, entries) { for (const [id, v] of entries) data[col][id] = v; save(); emit(col); }
   };
 }
 function dbStore(db) {
@@ -287,6 +313,7 @@ async function start() {
   });
   setupBackButton();
   setupWeb();
+  setupSync();
 }
 
 // Anciennes questions : placées selon leur dernier résultat. Réussie → boîte 1, à revoir demain ;
@@ -485,6 +512,7 @@ function vTransfer() {
       <textarea id="f-paste" placeholder='{"format": "revids/1", …}'></textarea>
       <button class="block" id="dopaste">Importer le texte collé</button>
     </div>
+    ${syncCard()}
     <div class="card stack">
       <h2>Sauvegarder</h2>
       <p class="muted" style="margin:0">Tes DS, tes questions, tes notes et tes fiches sont stockés uniquement sur ce téléphone. Fais une sauvegarde de temps en temps (Drive, mail…) : elle se réimporte ici.</p>
@@ -516,17 +544,112 @@ after.transfer = () => {
     const t = document.getElementById("f-paste").value.trim(); if (!t) { toast("Colle d'abord le contenu d'un fichier."); return; }
     try { report(await importText(t)); toList(); } catch (e) { fail(e); }
   });
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+  on("syncpick", async () => {
+    try { const r = await DS_SYNC().pickFolder(); if (!r || !r.uri) return; SYNC.set({ uri: r.uri, nom: r.nom || "", vus: {}, dernier: "" }); render(); scanDossier(true); }
+    catch (e) { if (!/annul|cancel/i.test(String(e && e.message))) toast("Impossible d'ouvrir le sélecteur de dossier."); }
+  });
+  on("syncnow", () => scanDossier(true));
+  on("syncoff", async () => {
+    const c = SYNC.get(); if (!c) return;
+    try { await DS_SYNC().releaseFolder({ uri: c.uri }); } catch (e) {}
+    SYNC.set(null); render(); toast("Dossier retiré. Rien n'a été supprimé dans l'appli.");
+  });
   document.getElementById("dobackup").addEventListener("click", async () => {
     const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     try { await saveFile(`revids-sauvegarde-${stamp}.json`, await backup()); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Export impossible."); }
   });
 };
 
+
+/* ---------- dossier de synchro (APK Android : Storage Access Framework, plugin natif « DossierSynchro ») ---------- */
+// Au lancement et à chaque retour au premier plan : importe les .revids / .json nouveaux ou modifiés du dossier choisi.
+// Un fichier retiré du dossier ne supprime rien ; les sauvegardes (revids-backup) sont ignorées.
+const SKEY = "revids-synchro";
+const SYNC = {
+  get() { try { const c = JSON.parse(localStorage.getItem(SKEY) || "null"); return c && c.uri ? c : null; } catch (e) { return null; } },
+  set(c) { try { if (c) localStorage.setItem(SKEY, JSON.stringify(c)); else localStorage.removeItem(SKEY); } catch (e) {} }
+};
+const DS_SYNC = () => plugin("DossierSynchro");
+const syncDispo = () => isNative() && !!DS_SYNC();
+const fmtQuand = iso => { const d = new Date(iso); if (isNaN(d)) return ""; const auj = ymd(d) === ymd(new Date()); return (auj ? "aujourd'hui" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
+let scanEnCours = false;
+function syncCard() {
+  if (!syncDispo()) return `<div class="card stack"><h2>Dossier de synchro</h2><p class="notice" style="margin:0">Synchro de dossier indisponible sur iPhone : utilise l'import (plusieurs fichiers possibles).</p></div>`;
+  const c = SYNC.get();
+  if (!c) return `<div class="card stack">
+      <h2>Dossier de synchro</h2>
+      <p class="muted" style="margin:0">Choisis un dossier du téléphone : les fichiers <b>.revids</b> qui y arrivent sont importés tout seuls, à chaque ouverture de l'appli.</p>
+      <button class="block" id="syncpick">Choisir un dossier</button>
+    </div>`;
+  const n = Object.keys(c.vus || {}).length;
+  return `<div class="card stack">
+      <h2>Dossier de synchro</h2>
+      <div class="syncinfo"><b>📁 ${esc(c.nom || "Dossier choisi")}</b><div class="muted">${c.dernier ? `Dernier scan ${esc(fmtQuand(c.dernier))} · ${n} ${pl(n, "fichier")} suivi${n > 1 ? "s" : ""}` : "Pas encore scanné"}</div></div>
+      <p class="muted" style="margin:0;font-size:.85rem">Scan automatique au lancement et au retour dans l'appli. Supprimer un fichier du dossier ne supprime rien ici ; les sauvegardes sont ignorées.</p>
+      <button class="primary block" id="syncnow"${scanEnCours ? " disabled" : ""}>${scanEnCours ? "Synchronisation…" : "Synchroniser maintenant"}</button>
+      <button class="ghost block" id="syncoff">Retirer le dossier</button>
+    </div>`;
+}
+async function scanDossier(manuel) {
+  const c = SYNC.get(), P = DS_SYNC();
+  if (!c || !P || !isNative() || scanEnCours || !loaded) return;
+  scanEnCours = true; if (view.name === "transfer") render();
+  const nouv = {}, invalides = [];
+  let nDs = 0, nF = 0, nQmaj = 0;
+  try {
+    let fichiers;
+    try { fichiers = (await P.listFiles({ uri: c.uri })).files || []; }
+    catch (e) { toast("Accès au dossier de synchro perdu : choisis-le à nouveau (Importer › Dossier de synchro).", 5000); return; }
+    for (const f of fichiers) {
+      const name = String(f.name || "");
+      if (!/\.(revids|json)$/i.test(name)) continue;
+      const sig = { lastModified: +f.lastModified || 0, size: +f.size || 0 };
+      nouv[name] = sig;
+      const avant = (c.vus || {})[name];
+      if (avant && avant.lastModified === sig.lastModified && avant.size === sig.size) continue; // inchangé
+      if (/^revids-sauvegarde/i.test(name)) continue;
+      try {
+        const { text } = await P.readFile({ uri: f.uri });
+        let obj; try { obj = JSON.parse(String(text || "").replace(/^﻿/, "")); } catch (e) { throw new Error("json"); }
+        const items = Array.isArray(obj) ? obj : [obj];
+        if (items.some(o => o && String(o.format || "").startsWith("revids-backup/"))) continue; // sauvegarde : jamais importée automatiquement
+        for (const o of items) {
+          const n = await importPayload(o, true);
+          if (n.f) nF += n.f; else if (n.ds) nDs += n.ds; else if (n.q) nQmaj += n.q; // n.q seul : questions ajoutées à un DS existant
+        }
+      } catch (e) { invalides.push(name); }
+    }
+    SYNC.set(Object.assign({}, SYNC.get() || c, { vus: nouv, dernier: new Date().toISOString() }));
+    const parts = [];
+    if (nDs) parts.push(`${nDs} DS`);
+    if (nF) parts.push(`${nF} ${pl(nF, "fiche")}`);
+    let msg = parts.length ? `${parts.join(" et ")} ${nDs ? pl(nDs + nF, "ajouté") : pl(nF, "ajoutée")}` : "";
+    if (nQmaj) msg += `${msg ? " · " : ""}${nQmaj} ${pl(nQmaj, "question")} ${pl(nQmaj, "ajoutée")} à ${pl(nQmaj, "un DS existant", "des DS existants")}`;
+    if (msg) msg += " depuis le dossier";
+    if (invalides.length) msg += `${msg ? " · " : ""}${invalides.length} ${pl(invalides.length, "fichier invalide", "fichiers invalides")} : ${invalides.slice(0, 2).join(", ")}${invalides.length > 2 ? "…" : ""}`;
+    if (msg) toast(msg, invalides.length ? 6000 : 4000);
+    else if (manuel) toast("Dossier à jour : rien de nouveau.");
+  } finally {
+    scanEnCours = false;
+    if (view.name === "transfer") render();
+  }
+}
+function setupSync() {
+  if (!isNative()) return;
+  const App = plugin("App");
+  if (App) App.addListener("resume", () => scanDossier(false));
+  const auDemarrage = () => loaded ? scanDossier(false) : setTimeout(auDemarrage, 150);
+  auDemarrage();
+}
+
 /* ---------- bouton retour d'Android ---------- */
 function setupBackButton() {
   const App = plugin("App"); if (!App || !isNative()) return;
   App.addListener("backButton", () => {
     const z = document.querySelector(".zoom"); if (z) { z.remove(); return; }
+    const sh = document.querySelector(".sheet-bg"); if (sh) { sh._close(false); return; }
+    if (SEL) { SEL = null; render(); return; } // quitte le mode sélection sans rien supprimer
     if (view.name === "home" || view.name === "fiches") { App.exitApp(); return; }
     const b = app.querySelector('[data-act="back"],[data-act="quit"],[data-act="todss"]');
     if (b) b.click(); else go({ name: tab === "fiches" ? "fiches" : "home" });
@@ -535,20 +658,21 @@ function setupBackButton() {
 
 /* ---------- navigation ---------- */
 function go(v) {
+  SEL = null;
   if (v.name !== "quiz") arreterChrono();
   if (v.name === "fiches" || v.name === "fiche") tab = "fiches";
   else if (v.name !== "transfer") tab = "quiz";
   view = v; render(); window.scrollTo(0, 0);
 }
-function toast(msg) {
+function toast(msg, ms) {
   let t = document.getElementById("toast");
   if (!t) { t = document.createElement("div"); t.id = "toast"; t.setAttribute("role", "status");
     t.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:12px;font-weight:700;z-index:20;max-width:calc(100% - 32px);text-align:center";
     document.body.appendChild(t); }
-  t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 3200);
+  t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, ms || 3200);
 }
-function header(title, back) {
-  return `<header class="top">${back ? `<button class="icon" data-act="back" aria-label="Retour">←</button>` : ""}<h1>${title}</h1></header>`;
+function header(title, back, right) {
+  return `<header class="top">${back ? `<button class="icon" data-act="back" aria-label="Retour">←</button>` : ""}<h1>${title}</h1>${right || ""}</header>`;
 }
 
 /* ---------- rendu ---------- */
@@ -556,8 +680,10 @@ function render() {
   if (!loaded) return;
   const fn = { home: vHome, ds: vDs, dsForm: vDsForm, qForm: vQForm, import: vImport, quiz: vQuiz, result: vResult, transfer: vTransfer, fiches: vFiches, fiche: vFiche, setup: vSetup }[view.name] || vHome;
   const withTabs = ["home", "ds", "transfer", "fiches", "fiche"].includes(view.name);
-  app.innerHTML = fn() + (withTabs ? tabBar() : "");
+  if (SEL && SEL.kind !== listKind()) SEL = null;
+  app.innerHTML = fn() + (withTabs ? (SEL ? selBar() : tabBar()) : "");
   app.classList.toggle("tabs", withTabs); document.body.classList.toggle("tabs", withTabs);
+  app.classList.toggle("sel", !!SEL); document.body.classList.toggle("sel", !!SEL);
   after[view.name] && after[view.name]();
 }
 
@@ -610,21 +736,27 @@ app.addEventListener("input", e => {
   const i = e.target.closest("input[data-search]"); if (!i) return;
   RECH[i.dataset.search] = i.value;
   const r = document.getElementById("results"); if (r) r.innerHTML = i.dataset.search === "quiz" ? quizList() : fichesList();
+  if (SEL) majSelBar();
 });
 const noMatch = kind => `<div class="empty stack"><p class="muted" style="margin:0">Aucun${kind === "quiz" ? " DS" : "e fiche"} ne correspond à ${RECH[kind].trim() ? "ta recherche et " : ""}ces filtres.</p><button class="block" data-act="resetf" data-kind="${kind}">Tout afficher</button></div>`;
 
+// DS visibles avec les filtres + la recherche actuels (aussi utilisé par « Tout sélectionner »)
+function quizVisible() {
+  const m = mots(RECH.quiz), base = filtered("quiz", S.ds, dsFait);
+  return m.length ? base.filter(d => trouve(texteDs(d), m) || qOf(d.id).some(q => trouve(texteQ(q), m))) : base;
+}
 function quizList() {
   const m = mots(RECH.quiz);
   const base = filtered("quiz", S.ds, dsFait);
-  const list = m.length ? base.filter(d => trouve(texteDs(d), m) || qOf(d.id).some(q => trouve(texteQ(q), m))) : base;
+  const list = quizVisible();
   const cards = list.map(d => {
     const n = daysLeft(d.date), qs = qOf(d.id), m = mastery(qs);
     const badge = n === null ? `<div class="days">?<small>date</small></div>`
       : n < 0 ? `<div class="days">✓<small>passé</small></div>`
       : n === 0 ? `<div class="days soon"${d.heure ? ' style="font-size:.95rem"' : ""}>${d.heure ? esc(fmtHeure(d.heure)) : "J"}<small>auj.</small></div>`
       : `<div class="days ${n <= 3 ? "soon" : ""}">J-${n}<small>${n === 1 ? "demain" : "jours"}</small></div>`;
-    return `<button class="ds ${dsFait(d) ? "past" : ""}" data-act="open" data-id="${esc(d.id)}">
-      ${badge}
+    return `<button class="ds ${dsFait(d) ? "past" : ""}${SEL ? " selm" : ""}" data-act="open" data-id="${esc(d.id)}"${selAttr(d.id)}>
+      ${selBox(d.id)}${badge}
       <div class="t"><b>${esc(d.titre || "Sans titre")}</b><span>${d.heure ? `<b style="display:inline;font-family:var(--body);font-size:inherit;color:var(--ink)">${esc(fmtHeure(d.heure))}</b> · ` : ""}${[d.matiere, d.chapitre].filter(Boolean).map(esc).join(" · ")}${d.matiere || d.chapitre ? " · " : ""}${qs.length} question${qs.length > 1 ? "s" : ""}</span>
         <div class="bar" style="margin-top:8px"><i style="width:${m}%"></i></div></div>
       <div class="mastery">${m}%<div class="muted" style="font-weight:400;font-size:.72rem">maîtrisé</div></div>
@@ -632,7 +764,7 @@ function quizList() {
   }).join("");
   // Questions qui correspondent à la recherche, avec leur DS d'origine
   let hits = "";
-  if (m.length) {
+  if (m.length && !SEL) {
     const ok = new Set(base.map(d => d.id));
     const qs = S.quiz.filter(q => ok.has(q.dsId) && trouve(texteQ(q), m));
     if (qs.length) hits = `<div class="card"><div class="eyebrow" style="margin-bottom:4px">${qs.length} question${qs.length > 1 ? "s" : ""} trouvée${qs.length > 1 ? "s" : ""}</div>${qs.slice(0, 30).map(q => `<button class="hit" data-act="open" data-id="${esc(q.dsId)}"><span>${esc(q.question)}</span><small>${esc((dsOf(q.dsId) || {}).titre || "")}</small></button>`).join("")}${qs.length > 30 ? `<p class="muted" style="margin:8px 0 0;font-size:.85rem">… et ${qs.length - 30} autres : précise ta recherche.</p>` : ""}</div>`;
@@ -642,7 +774,7 @@ function quizList() {
 function vHome() {
   const next = S.ds.filter(d => !dsFait(d) && d.date).sort((a, b) => (a.date + (a.heure || "99")).localeCompare(b.date + (b.heure || "99")))[0];
   const due = S.quiz.filter(q => dsOf(q.dsId) && aRevoir(q)).length;
-  return `${header('<span class="hl">RéviDS</span>')}
+  return `${header('<span class="hl">RéviDS</span>', false, S.ds.length && !SEL ? selBtn() : "")}
   <div class="stack">
     ${next ? `<p class="muted" style="margin:0">Prochain DS : <b style="color:var(--ink)">${esc(next.titre)}</b>, ${esc(quand(next))}.</p>` : ""}
     ${S.quiz.length ? `<div class="card due">${due ? `<div class="n">${due}</div><div style="flex:1;min-width:0"><b>question${due > 1 ? "s" : ""} à revoir aujourd'hui</b><div class="muted" style="font-size:.85rem">Répétition espacée : J+1, J+3, J+7, J+14, J+30</div></div><button class="primary" data-act="due">Réviser${due > 20 ? " (20)" : ""}</button>`
@@ -653,6 +785,121 @@ function vHome() {
     <button class="primary block" data-act="newds">+ Nouveau DS</button>
     <button class="block" data-act="transfer">Importer un DS · Sauvegarder</button>
   </div>`;
+}
+
+/* ---------- sélection multiple (listes Quiz et Fiches) ---------- */
+// Appui long sur un élément ou bouton « Sélectionner » ; un appui coche / décoche au lieu d'ouvrir.
+let SEL = null; // { kind: "quiz" | "fiches", ids: Set }
+const listKind = () => view.name === "home" ? "quiz" : view.name === "fiches" ? "fiches" : null;
+const visibles = kind => kind === "quiz" ? quizVisible() : fichesVisible();
+const selAttr = id => SEL ? ` aria-pressed="${SEL.ids.has(id)}"` : "";
+const selBox = id => SEL ? `<span class="selbox" aria-hidden="true">${SEL.ids.has(id) ? "✓" : ""}</span>` : "";
+const selBtn = () => `<button class="selbtn" data-act="selon">Sélectionner</button>`;
+const pl = (n, s, p) => n > 1 ? (p || s + "s") : s;
+// Seuls les éléments visibles (filtres + recherche) restent sélectionnés
+function elagueSel() { if (!SEL) return; const v = new Set(visibles(SEL.kind).map(x => x.id)); for (const id of [...SEL.ids]) if (!v.has(id)) SEL.ids.delete(id); }
+function selBar() {
+  elagueSel();
+  const vis = visibles(SEL.kind), n = SEL.ids.size, tout = vis.length > 0 && vis.every(x => SEL.ids.has(x.id));
+  return `<nav class="selbar" id="selbar" aria-label="Sélection"><div class="in">
+    <span class="n" role="status">${n} ${pl(n, "sélectionné")}</span>
+    <button data-act="seltout" ${vis.length ? "" : "disabled"}>${tout ? "Tout désélectionner" : "Tout sélectionner"}</button>
+    <button class="ghost" data-act="seloff">Annuler</button>
+    <button class="danger" data-act="seldel" ${n ? "" : "disabled"}>Supprimer</button>
+  </div></nav>`;
+}
+function majSelBar() { const b = document.getElementById("selbar"); if (b) b.outerHTML = selBar(); }
+function entrerSel(id) {
+  const k = listKind(); if (!k || SEL) return;
+  SEL = { kind: k, ids: new Set(id ? [id] : []) };
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+  render();
+}
+function basculerSel(b) {
+  const id = b.dataset.id, on = !SEL.ids.has(id);
+  if (on) SEL.ids.add(id); else SEL.ids.delete(id);
+  b.setAttribute("aria-pressed", String(on));
+  const x = b.querySelector(".selbox"); if (x) x.textContent = on ? "✓" : "";
+  majSelBar();
+}
+// Appui long : contextmenu (Android, ordinateur) ou minuteur de 500 ms (iPhone, qui n'envoie pas contextmenu)
+let lp = null, lpFait = false, avaleJusqua = 0;
+const lpStop = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+const carteListe = t => listKind() && t.closest && t.closest('.ds[data-act="open"],.ds[data-act="openf"]');
+app.addEventListener("pointerdown", e => {
+  lpStop(); lpFait = false;
+  if (SEL || e.button > 0) return;
+  const b = carteListe(e.target); if (!b) return;
+  lp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { lp = null; lpFait = true; entrerSel(b.dataset.id); }, 500) };
+});
+app.addEventListener("pointermove", e => { if (lp && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) lpStop(); });
+app.addEventListener("pointerup", () => { lpStop(); if (lpFait) { lpFait = false; avaleJusqua = Date.now() + 400; } });
+app.addEventListener("pointercancel", () => { lpStop(); lpFait = false; });
+window.addEventListener("scroll", lpStop, { passive: true });
+app.addEventListener("contextmenu", e => {
+  const b = carteListe(e.target); if (!b) return;
+  e.preventDefault();
+  if (!SEL) { lpStop(); lpFait = true; entrerSel(b.dataset.id); }
+});
+// Le relâchement qui termine un appui long ne doit pas décocher l'élément qu'il vient de cocher
+app.addEventListener("click", e => { if (Date.now() < avaleJusqua && e.target.closest && e.target.closest(".ds")) { avaleJusqua = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+
+// Fenêtre de confirmation (une seule, avec le détail)
+function confirmer(titre, detail, ok) {
+  return new Promise(res => {
+    const bg = document.createElement("div"); bg.className = "sheet-bg";
+    bg.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="sh-t"><h2 id="sh-t">${esc(titre)}</h2>${detail ? `<p class="muted">${esc(detail)}</p>` : ""}
+      <div class="row" style="flex-wrap:nowrap"><button style="flex:1" data-r="0">Annuler</button><button class="danger" style="flex:1" data-r="1">${esc(ok)}</button></div></div>`;
+    const close = v => { bg.remove(); res(v); };
+    bg._close = close;
+    bg.addEventListener("click", e => { const b = e.target.closest("button[data-r]"); if (b) close(b.dataset.r === "1"); else if (e.target === bg) close(false); });
+    document.body.appendChild(bg); bg.querySelector('[data-r="0"]').focus();
+  });
+}
+// Bandeau « N éléments supprimés · Annuler » (6 s)
+function annulable(msg, annuler) {
+  document.querySelectorAll(".undo").forEach(u => { clearTimeout(u._h); u.remove(); });
+  const u = document.createElement("div"); u.className = "undo"; u.setAttribute("role", "status");
+  u.innerHTML = `<span>${esc(msg)}</span><button>Annuler</button>`;
+  u.querySelector("button").addEventListener("click", async () => { clearTimeout(u._h); u.remove(); await annuler(); });
+  u._h = setTimeout(() => u.remove(), 6000);
+  document.body.appendChild(u);
+}
+// « et ses 52 questions », « et sa question », « et leurs 3 images », « et son image »
+const etLeurs = (n, k, mot, fem) => k === 1 ? (n === 1 ? ` et ${fem ? "sa" : "son"} ${mot}` : ` et 1 ${mot}`) : ` et ${n > 1 ? "leurs" : "ses"} ${k} ${mot}s`;
+const extrait = items => { const t = items.map(x => x.titre || "Sans titre"); return t.slice(0, 4).join(", ") + (t.length > 4 ? `… (+${t.length - 4})` : ""); };
+async function supprimerSel() {
+  if (!SEL || !SEL.ids.size) return;
+  const kind = SEL.kind, ids = new Set(SEL.ids), n = ids.size;
+  const snap = { docs: {}, images: {} };
+  let titre, detail;
+  if (kind === "quiz") {
+    snap.docs.ds = S.ds.filter(d => ids.has(d.id));
+    snap.docs.quiz = S.quiz.filter(q => ids.has(q.dsId));
+    snap.docs.scores = S.scores.filter(s => ids.has(s.dsId));
+    const nq = snap.docs.quiz.length;
+    titre = `Supprimer ${n} DS${nq ? etLeurs(n, nq, "question", true) : ""} ?`;
+    detail = `${extrait(snap.docs.ds)}. Les notes et le suivi de répétition espacée de ${n > 1 ? "ces DS" : "ce DS"} sont supprimés aussi.`;
+  } else {
+    snap.docs.fiches = S.fiches.filter(f => ids.has(f.id));
+    const autres = new Set(S.fiches.filter(f => !ids.has(f.id)).flatMap(refsOf));
+    const refs = [...new Set(snap.docs.fiches.flatMap(refsOf))].filter(r => !autres.has(r));
+    titre = `Supprimer ${n} ${pl(n, "fiche")}${refs.length ? etLeurs(n, refs.length, "image", false) : ""} ?`;
+    detail = extrait(snap.docs.fiches) + ".";
+    snap.refs = refs;
+  }
+  if (!(await confirmer(titre, detail, "Supprimer"))) return;
+  for (const r of snap.refs || []) { const d = await imageData(r); if (d) snap.images[r] = d; }
+  for (const col of ["quiz", "scores", "ds", "fiches"]) { const l = snap.docs[col]; if (l && l.length) await write(() => store.delMany(col, l.map(x => x.id))); }
+  for (const r of snap.refs || []) { try { await IMG.del(r); } catch (e) {} imgCache.delete(r); }
+  SEL = null; render();
+  annulable(`${n} ${pl(n, "élément")} ${pl(n, "supprimé")}`, () => restaurer(snap));
+}
+// Remet tout à l'identique : mêmes identifiants, mêmes valeurs (compteurs, boîtes, notes, images)
+async function restaurer(snap) {
+  for (const [r, d] of Object.entries(snap.images)) { try { await IMG.put(r, d); imgCache.set(r, d); } catch (e) {} }
+  for (const col of ["ds", "fiches", "quiz", "scores"]) { const l = snap.docs[col]; if (l && l.length) await write(() => store.setMany(col, l.map(({ id, ...v }) => [id, v]))); }
+  render(); toast("Suppression annulée");
 }
 
 /* ----- fiches de révision ----- */
@@ -679,15 +926,17 @@ function bloc(b) {
     default: return t ? `<p>${md(t)}</p>` : "";
   }
 }
-function fichesList() {
+function fichesVisible() {
   const m = mots(RECH.fiches);
-  const list = filtered("fiches", S.fiches, ficheFaite).filter(f => !m.length || trouve(texteFiche(f), m));
-  return list.map(f => {
+  return filtered("fiches", S.fiches, ficheFaite).filter(f => !m.length || trouve(texteFiche(f), m));
+}
+function fichesList() {
+  return fichesVisible().map(f => {
     const d = f.date ? new Date(f.date + "T00:00:00") : null, ok = d && !isNaN(d);
     const badge = `<div class="days ${f.revisee ? "done" : ""}">${ok ? d.getDate() : "–"}<small>${ok ? esc(d.toLocaleDateString("fr-FR", { month: "short" })) : "date"}</small></div>`;
     const sub = [f.matiere, f.chapitre].filter(Boolean).map(esc).join(" · ");
-    return `<button class="ds" data-act="openf" data-id="${esc(f.id)}">
-      ${badge}
+    return `<button class="ds${SEL ? " selm" : ""}" data-act="openf" data-id="${esc(f.id)}"${selAttr(f.id)}>
+      ${selBox(f.id)}${badge}
       <div class="t"><b>${esc(f.titre || "Sans titre")}</b><span>${sub || "&nbsp;"}</span></div>
       <span class="tag ${f.revisee ? "good" : "todo"}">${f.revisee ? "Révisée" : "À revoir"}</span>
     </button>`;
@@ -695,7 +944,7 @@ function fichesList() {
 }
 function vFiches() {
   const reste = S.fiches.filter(f => !f.revisee).length;
-  return `${header('<span class="hl">Fiches</span>')}
+  return `${header('<span class="hl">Fiches</span>', false, S.fiches.length && !SEL ? selBtn() : "")}
   <div class="stack">
     ${S.fiches.length ? `<p class="muted" style="margin:0">${reste ? `<b style="color:var(--ink)">${reste}</b> fiche${reste > 1 ? "s" : ""} à revoir sur ${S.fiches.length}.` : "Toutes tes fiches sont révisées."}</p>` : ""}
     ${S.fiches.length ? searchBox("fiches") + filterBar("fiches", S.fiches) : ""}
@@ -1123,6 +1372,11 @@ app.addEventListener("click", e => {
     else if (view.name === "setup") go(view.cfg.dsId ? { name: "ds", id: view.cfg.dsId } : { name: "home" });
     else go({ name: "home" });
   }
+  else if (SEL && (a === "open" || a === "openf") && b.classList.contains("ds")) basculerSel(b);
+  else if (a === "selon") entrerSel();
+  else if (a === "seloff") { SEL = null; render(); }
+  else if (a === "seltout") { const vis = visibles(SEL.kind), tout = vis.every(x => SEL.ids.has(x.id)); vis.forEach(x => tout ? SEL.ids.delete(x.id) : SEL.ids.add(x.id)); render(); }
+  else if (a === "seldel") supprimerSel();
   else if (a === "tab") go({ name: b.dataset.tab === "fiches" ? "fiches" : "home" });
   else if (a === "resetf") { const k = b.dataset.kind; F[k].matiere = ""; F[k].statut = ""; RECH[k] = ""; saveF(); render(); }
   else if (a === "zoom") zoomer(b.dataset.ref);
