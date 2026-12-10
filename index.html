@@ -64,14 +64,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .block{width:100%}
 .icon{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:transparent;color:var(--ink);font-size:1.4rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.ds{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);font-weight:400}
-.ds.past{opacity:.6}
+.elem{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink);font-weight:400}
+.elem.past{opacity:.6}
 .days{font-family:var(--display);font-weight:800;width:58px;height:58px;border-radius:12px;display:grid;place-items:center;text-align:center;line-height:1;background:var(--chip);font-size:1.2rem}
 .days small{display:block;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:3px;font-family:var(--body)}
 .days.soon{background:var(--marker);color:var(--marker-ink)}
-.ds .t{min-width:0}
-.ds .t b{display:block;font-family:var(--display);font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ds .t span{font-size:.88rem;color:var(--muted)}
+.elem .t{min-width:0}
+.elem .t b{display:block;font-family:var(--display);font-size:1.05rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.elem .t span{font-size:.88rem;color:var(--muted)}
 .mastery{font-variant-numeric:tabular-nums;font-weight:700;font-size:.9rem;text-align:right}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--good);border-radius:3px;transition:width .3s}
@@ -118,7 +118,7 @@ pre.fmt{background:var(--chip);border-radius:12px;padding:12px;font-size:.85rem;
 .foot{position:sticky;bottom:0;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--paper) 30%)}
 /* Onglets en bas, filtres des listes, fiches de révision */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tabbar .in{display:grid;grid-template-columns:1fr 1fr;max-width:560px;margin:0 auto}
+.tabbar .in{display:grid;grid-template-columns:1fr 1fr 1fr;max-width:560px;margin:0 auto}
 .tabbar button{background:transparent;border-radius:0;min-height:60px;font-family:var(--display);font-size:1.05rem;color:var(--muted)}
 .tabbar button[aria-current=page]{color:var(--ink);font-weight:800}
 .tabbar button[aria-current=page] span{background:linear-gradient(transparent 55%,var(--marker) 55%,var(--marker) 92%,transparent 92%);padding:0 .15em}
@@ -177,12 +177,12 @@ input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--car
 .zoom{position:fixed;inset:0;z-index:30;background:rgba(5,8,15,.94);display:grid;place-items:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);cursor:zoom-out}
 .zoom img{max-width:100%;max-height:100%;object-fit:contain}
 /* Sélection multiple, confirmation, bandeau « Annuler », dossier de synchro */
-.ds{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.ds.selm{grid-template-columns:auto auto 1fr auto}
+.elem{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.elem.selm{grid-template-columns:auto auto 1fr auto}
 .selbox{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:800;font-size:.95rem;color:var(--accent-ink)}
-.ds.selm[aria-pressed=true]{opacity:1}
-.ds[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
-.ds[aria-pressed=true] .selbox{background:var(--accent);border-color:var(--accent)}
+.elem.selm[aria-pressed=true]{opacity:1}
+.elem[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.elem[aria-pressed=true] .selbox{background:var(--accent);border-color:var(--accent)}
 header.top .selbtn{min-height:40px;padding:8px 12px;font-size:.9rem}
 .selbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px))}
 .selbar .in{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6px;max-width:560px;margin:0 auto}
@@ -199,6 +199,32 @@ body.sel #toast{bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
 .undo button{background:transparent;color:var(--marker);min-height:40px;padding:8px 12px}
 body:not(.tabs) .undo{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .syncinfo{font-size:.88rem;overflow-wrap:anywhere}
+/* Calendrier des DS, liens DS ↔ quiz / fiches */
+.sep{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.notice.prochain{display:block;width:100%;text-align:left;min-height:0;font-weight:400;color:var(--ink);background:var(--chip);border-left:4px solid var(--marker);border-radius:10px;padding:10px 12px}
+.tag.man{background:var(--accent);color:var(--accent-ink)}
+.lien{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lien:first-of-type{border-top:0}
+.lien .lt{flex:1;min-width:0;overflow-wrap:anywhere}
+.lien .lt b,.lien .lt small{display:block}
+.lien .lt small{color:var(--muted);font-size:.82rem;margin-top:2px}
+.lien .hit{border:0;padding:0}
+.lien>button{min-height:40px;padding:8px 12px;flex:none}
+.pastille{min-width:22px;height:22px;border-radius:99px;display:grid;place-items:center;color:#fff;font-size:.75rem;font-weight:700;padding:0 6px}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.cal .grille{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal .jl{text-align:center;font-size:.72rem;font-weight:700;color:var(--muted)}
+.cj{min-height:46px;padding:5px 0 4px;border-radius:10px;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:400;font-variant-numeric:tabular-nums}
+.cj.plein{font-weight:800}
+.cj.auj>span:first-child{background:var(--marker);color:var(--marker-ink);border-radius:6px;padding:0 5px}
+.cj.choisi{background:var(--chip);box-shadow:0 0 0 2px var(--accent) inset}
+.cj .pts{display:flex;gap:2px;height:7px}
+.cj .pts i{width:7px;height:7px;border-radius:50%}
+.legende{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.82rem;color:var(--muted)}
+details.passes summary{font-family:var(--display);font-weight:700;font-size:1.1rem;cursor:pointer;padding:6px 0}
+.rappel{align-items:center}
+.rp-t{flex:1;min-width:0;background:transparent;padding:0;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:2px;min-height:0;color:var(--ink)}
+.rp-t b{font-family:var(--display);font-size:1.05rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -207,14 +233,15 @@ body:not(.tabs) .undo{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 
 <div class="wrap" id="app">
   <header class="top"><h1><span class="hl">RéviDS</span></h1></header>
-  <div class="empty"><p class="muted">Chargement de tes DS…</p></div>
+  <div class="empty"><p class="muted">Chargement…</p></div>
 </div>
 
 <script>
 (() => {
 "use strict";
 const app = document.getElementById("app");
-const S = { ds: [], quiz: [], scores: [], fiches: [] };
+const S = { quiz: [], questions: [], scores: [], fiches: [], evenements: [] };
+const COLS = ["quiz", "questions", "scores", "fiches", "evenements"];
 let tab = "quiz";
 let view = { name: "home" };
 const after = {};
@@ -234,12 +261,15 @@ function daysLeft(date) {
 }
 const fmtDate = date => { if (!date) return "Date à définir"; const d = new Date(date + "T00:00:00"); return isNaN(d) ? date : d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" }); };
 const fmtHeure = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ""); return m ? `${+m[1]}h${m[2]}` : ""; };
+// « 8 h », « 8 h 30 » ; « 15/12 »
+const fmtH = h => { const m = /^(\d{1,2}):(\d{2})/.exec(h || ""); return m ? `${+m[1]} h${m[2] !== "00" ? " " + m[2] : ""}` : ""; };
+const fmtJM = date => { const d = new Date(date + "T00:00:00"); return isNaN(d) ? String(date || "") : `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`; };
 const quand = d => fmtDate(d.date) + (d.heure ? ` à ${fmtHeure(d.heure)}` : "");
 const note20 =(ok, total) => total ? Math.round(ok / total * 40) / 2 : 0;
 const fmtNote = n => String(n).replace(".", ",");
 const TYPES = { qcm: "QCM", vf: "Vrai / Faux", courte: "Réponse courte", carte: "Carte" };
-const qOf = dsId => S.quiz.filter(q => q.dsId === dsId).sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
-const scoresOf = dsId => S.scores.filter(s => s.dsId === dsId).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+const qOf = quizId => S.questions.filter(q => q.quizId === quizId).sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+const scoresOf = quizId => S.scores.filter(s => s.quizId === quizId).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const addDays = n => { const d = today(); d.setDate(d.getDate() + n); return ymd(d); };
 // Répétition espacée (boîtes de Leitner) : boîte 1 → J+1, 2 → J+3, 3 → J+7, 4 → J+14, 5 → J+30
@@ -249,66 +279,144 @@ function resultat(q, ok) {
   const boite = ok ? Math.min(5, (q.boite || 0) + 1) : 1;
   return { vu: (q.vu || 0) + 1, ok: (q.ok || 0) + (ok ? 1 : 0), dernier: ok, boite, prochaine: addDays(ok ? INTERVALLES[boite] : 1) };
 }
-// Fiche et DS liés : même matière et même chapitre (sans accents ni casse)
+// Fiche et quiz liés : même matière et même chapitre (sans accents ni casse)
 const lies = (a, b) => !!(norm(a.chapitre) && norm(a.chapitre) === norm(b.chapitre) && norm(a.matiere) === norm(b.matiere));
-const dsOf = id => S.ds.find(x => x.id === id);
+const quizOf = id => S.quiz.find(x => x.id === id);
 const mastery = qs => { if (!qs.length) return 0; return Math.round(qs.filter(q => q.dernier === true).length / qs.length * 100); };
 
-/* ---------- stockage : base partagée de l'artefact, sinon le navigateur ---------- */
+/* ---------- calendrier : les vrais DS (collection « evenements ») et leurs liens vers quiz et fiches ---------- */
+const evOf = id => S.evenements.find(x => x.id === id);
+const evMoment = e => new Date(`${e.date}T${/^\d{2}:\d{2}$/.test(e.heure || "") ? e.heure : "23:59"}:00`);
+// Passé quand sa date + heure est dépassée (sans heure : à la fin de la journée)
+const evPasse = e => { const t = evMoment(e); return !isNaN(t) && t < new Date(); };
+const evCle = e => (e.date || "9999-99-99") + "T" + (e.heure || "99");
+const evTries = () => S.evenements.slice().sort((a, b) => evCle(a).localeCompare(evCle(b)) || (a.createdAt || "").localeCompare(b.createdAt || ""));
+// Lien automatique : même matière + même chapitre ; un DS sans chapitre prend tout ce qui a la même matière
+const lienAuto = (e, x) => !!norm(e.matiere) && norm(e.matiere) === norm(x.matiere) && (!norm(e.chapitre) || norm(e.chapitre) === norm(x.chapitre));
+const LCLE = { quiz: "liensQuiz", fiches: "liensFiches" };
+// Origine du lien entre un DS et un quiz / une fiche : "manuel", "auto" ou null. Un lien manuel l'emporte toujours sur exclus.
+function origine(e, kind, x) {
+  if ((e[LCLE[kind]] || []).includes(x.id)) return "manuel";
+  if ((e.exclus || []).includes(x.id)) return null;
+  return lienAuto(e, x) ? "auto" : null;
+}
+const reliesA = (e, kind) => S[kind].map(x => ({ x, o: origine(e, kind, x) })).filter(r => r.o).sort((a, b) => (a.x.titre || "").localeCompare(b.x.titre || "", "fr"));
+const evsDe = (kind, x) => evTries().filter(e => origine(e, kind, x));
+const prochainEv = (kind, x) => evsDe(kind, x).find(e => !evPasse(e));
+async function relier(evId, kind, ids) {
+  const e = evOf(evId); if (!e || !ids.length) return;
+  const k = LCLE[kind], set = new Set(ids);
+  await write(() => store.update("evenements", evId, { [k]: [...new Set([...(e[k] || []), ...ids])], exclus: (e.exclus || []).filter(x => !set.has(x)) }));
+}
+// Retirer un lien manuel l'enlève de liensQuiz / liensFiches ; retirer un lien auto met l'id dans exclus.
+// Un lien manuel qui serait aussi automatique est exclu en plus, sinon il reviendrait aussitôt en « auto ».
+async function retirerLien(evId, kind, id) {
+  const e = evOf(evId); if (!e) return;
+  const k = LCLE[kind], x = S[kind].find(y => y.id === id);
+  const patch = { [k]: (e[k] || []).filter(y => y !== id) };
+  if (x && lienAuto(e, x)) patch.exclus = [...new Set([...(e.exclus || []), id])];
+  await write(() => store.update("evenements", evId, patch));
+}
+// Un quiz ou une fiche supprimé disparaît de tous les liensQuiz / liensFiches / exclus
+function patchesPurge(ids) {
+  const set = new Set(ids), patches = [];
+  for (const e of S.evenements) {
+    const p = {}; let ch = false;
+    for (const k of ["liensQuiz", "liensFiches", "exclus"]) { const l = e[k] || []; if (l.some(i => set.has(i))) { p[k] = l.filter(i => !set.has(i)); ch = true; } }
+    if (ch) patches.push([e.id, p]);
+  }
+  return patches;
+}
+async function purgerLiens(ids) { const p = patchesPurge(ids); if (p.length) await write(() => store.updateMany("evenements", p)); }
+// Statut d'un quiz dans les filtres : « fait » quand tous ses DS reliés sont passés ;
+// sans DS relié : « à faire » tant qu'il n'a jamais été lancé, ensuite « fait ».
+const quizFait = d => { const evs = evsDe("quiz", d); return evs.length ? evs.every(evPasse) : scoresOf(d.id).length > 0; };
+// Matières et chapitres déjà utilisés (propositions des formulaires)
+// Une seule orthographe par matière (la plus fréquente) : « cejm » et « CEJM » ne font qu'une
+function toutesMatieres() {
+  const c = new Map();
+  for (const x of [...S.quiz, ...S.fiches, ...S.evenements]) {
+    const m = (x.matiere || "").trim(), k = norm(m); if (!k) continue;
+    const e = c.get(k) || new Map(); e.set(m, (e.get(m) || 0) + 1); c.set(k, e);
+  }
+  return [...c.values()].map(e => [...e.entries()].sort((a, b) => b[1] - a[1])[0][0]).sort((a, b) => a.localeCompare(b, "fr"));
+}
+function chapitresDe(matiere) {
+  const m = norm(matiere), vus = new Map();
+  for (const x of [...S.quiz, ...S.fiches, ...S.evenements]) {
+    const c = (x.chapitre || "").trim();
+    if (c && norm(x.matiere) === m && !vus.has(norm(c))) vus.set(norm(c), c);
+  }
+  return [...vus.values()].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+/* ---------- stockage : localStorage du téléphone ---------- */
+// Ancien schéma (jusqu'à la version 3) : ds = les ensembles de questions, quiz = les questions (dsId).
+// Nouveau : quiz = les ensembles, questions = les questions (quizId), evenements = les vrais DS du calendrier.
+// Chaque ancien DS daté devient aussi un événement relié manuellement à son quiz (id stable « ev_<id du quiz> »).
+const evDepuisQuiz = (d, quizId) => ({ titre: d.titre || "DS", matiere: d.matiere || "", chapitre: d.chapitre || "", date: d.date, heure: d.heure || "",
+  type: "DS", note: "", liensQuiz: [quizId], liensFiches: [], exclus: [], createdAt: d.createdAt || new Date().toISOString() });
+function depuisV1(o) {
+  const map = (obj, f) => Object.fromEntries(Object.entries(obj || {}).map(([id, v]) => [id, f(v || {})]));
+  const ren = v => { if (v.dsId === undefined) return { ...v }; const { dsId, ...r } = v; return { ...r, quizId: dsId }; };
+  const quiz = map(o.ds, v => ({ ...v })), evenements = { ...(o.evenements || {}) };
+  for (const [id, d] of Object.entries(quiz)) if (d.date && !evenements["ev_" + id]) evenements["ev_" + id] = evDepuisQuiz(d, id);
+  return { quiz, questions: map(o.quiz, ren), scores: map(o.scores, ren), fiches: { ...(o.fiches || {}) }, evenements };
+}
 function localStore() {
-  const KEY = "revisions-ds-v1";
-  let data = { ds: {}, quiz: {}, scores: {}, fiches: {} };
-  try { const raw = localStorage.getItem(KEY); if (raw) data = Object.assign(data, JSON.parse(raw)); } catch (e) {}
+  const KEY = "revisions-ds-v1"; // nom historique de la clé, gardé tel quel
+  let data = null;
+  try { const raw = localStorage.getItem(KEY); if (raw) data = JSON.parse(raw); } catch (e) {}
+  if (data && data.schema !== 2) {
+    // Migration silencieuse ; l'ancienne version reste copiée à côté, au cas où
+    try { localStorage.setItem(KEY + "-avant-quiz", JSON.stringify(data)); } catch (e) {}
+    data = { schema: 2, ...depuisV1(data) };
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  data = Object.assign({ schema: 2 }, Object.fromEntries(COLS.map(c => [c, {}])), data || {});
   const subs = {};
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(data)); };
   const emit = col => (subs[col] || []).forEach(cb => cb(Object.entries(data[col]).map(([id, v]) => ({ id, ...v }))));
+  // En cas d'échec d'écriture (stockage plein), la donnée en mémoire est remise comme avant et l'erreur remonte
+  const tx = (col, fn) => { const avant = JSON.stringify(data[col]); fn(); try { save(); } catch (e) { data[col] = JSON.parse(avant); emit(col); throw Object.assign(new Error("quota"), { code: "quota_exceeded" }); } emit(col); };
   return {
     kind: "local",
     subscribe(col, cb) { (subs[col] = subs[col] || []).push(cb); setTimeout(() => emit(col), 0); },
-    async set(col, id, v) { data[col][id] = v; save(); emit(col); },
-    async update(col, id, v) { data[col][id] = Object.assign({}, data[col][id], v); save(); emit(col); },
-    async del(col, id) { delete data[col][id]; save(); emit(col); },
-    async updateMany(col, patches) { for (const [id, v] of patches) if (data[col][id]) data[col][id] = Object.assign({}, data[col][id], v); save(); emit(col); },
+    async set(col, id, v) { tx(col, () => { data[col][id] = v; }); },
+    async update(col, id, v) { tx(col, () => { data[col][id] = Object.assign({}, data[col][id], v); }); },
+    async del(col, id) { tx(col, () => { delete data[col][id]; }); },
+    async updateMany(col, patches) { tx(col, () => { for (const [id, v] of patches) if (data[col][id]) data[col][id] = Object.assign({}, data[col][id], v); }); },
     // Suppression multiple et restauration (« Annuler ») : une seule écriture par collection
-    async delMany(col, ids) { for (const id of ids) delete data[col][id]; save(); emit(col); },
-    async setMany(col, entries) { for (const [id, v] of entries) data[col][id] = v; save(); emit(col); }
-  };
-}
-function dbStore(db) {
-  return {
-    kind: "db",
-    subscribe(col, cb, err) { return db.collection(col).onSnapshot(snap => cb(snap.docs.map(d => ({ id: d.id, ...d.data() }))), err); },
-    set: (col, id, v) => db.collection(col).doc(id).set(v),
-    update: (col, id, v) => db.collection(col).doc(id).update(v),
-    del: (col, id) => db.collection(col).doc(id).delete()
+    async delMany(col, ids) { tx(col, () => { for (const id of ids) delete data[col][id]; }); },
+    async setMany(col, entries) { tx(col, () => { for (const [id, v] of entries) data[col][id] = v; }); }
   };
 }
 async function write(fn) {
   try { await fn(); }
   catch (e) {
-    if (e && e.code === "unavailable") { await new Promise(r => setTimeout(r, 600 + Math.random() * 600)); try { await fn(); return; } catch (e2) { e = e2; } }
-    toast(e && e.code === "quota_exceeded" ? "Stockage plein : supprime d'anciens DS pour en ajouter." : "Enregistrement impossible. Vérifie ta connexion puis réessaie.");
+    toast(e && e.code === "quota_exceeded" ? "Stockage plein : supprime d'anciens quiz ou des images de fiches." : "Enregistrement impossible.");
   }
 }
 
-/* ---------- démarrage (APK : tout est stocké sur le téléphone) ---------- */
+/* ---------- démarrage (tout est stocké sur l'appareil) ---------- */
 const SEEDED = "revids-seeded";
+const VUES_VIVANTES = ["home", "quizPage", "fiches", "fiche", "cal", "ev"];
 async function start() {
   store = localStore();
   let firstRun = false;
   try { firstRun = !localStorage.getItem(SEEDED); } catch (e) {}
   if (firstRun) {
-    try { const r = await fetch("seed.json"); if (r.ok) await importPayload(await r.json(), true); } catch (e) {}
+    try { const r = await fetch("seed.json"); if (r.ok) await importPayload(await r.json()); } catch (e) {}
     try { localStorage.setItem(SEEDED, "1"); } catch (e) {}
   }
-  let pending = 4;
-  ["ds", "quiz", "scores", "fiches"].forEach(col => {
+  let pending = COLS.length;
+  COLS.forEach(col => {
     let first = true;
     store.subscribe(col, docs => {
       S[col] = docs;
-      if (col === "quiz" && docs.some(q => q.boite === undefined)) { migrerLeitner(docs); return; }
+      if (col === "questions" && docs.some(q => q.boite === undefined)) { migrerLeitner(docs); return; }
       if (first) { first = false; pending--; if (pending === 0) loaded = true; }
-      if (loaded && ["home", "ds", "fiches", "fiche"].includes(view.name)) render();
+      if (loaded && VUES_VIVANTES.includes(view.name)) render();
     });
   });
   setupBackButton();
@@ -321,7 +429,7 @@ async function start() {
 function migrerLeitner(docs) {
   const patches = docs.filter(q => q.boite === undefined).map(q => [q.id,
     !q.vu ? { boite: 0 } : q.dernier === true ? { boite: 1, prochaine: addDays(1) } : { boite: 1, prochaine: ymd(today()) }]);
-  store.updateMany("quiz", patches);
+  store.updateMany("questions", patches);
 }
 
 /* ---------- images des fiches : IndexedDB (le localStorage est limité à ~5 Mo) ---------- */
@@ -376,40 +484,64 @@ function setupWeb() {
 const plugin = name => { const C = window.Capacitor; if (!C) return null; return (C.Plugins && C.Plugins[name]) || (C.registerPlugin ? C.registerPlugin(name) : null); };
 const isNative = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 
-// Accepte : un fichier .revids ({format:"revids/1", ds, questions}), une liste de ceux-ci,
-// une fiche ({format:"revids/1", type:"fiche", fiche, blocs}),
-// ou une sauvegarde complète ({format:"revids-backup/1", ds:{}, quiz:{}, scores:{}, fiches:{}}).
-async function importPayload(obj, silent) {
-  if (Array.isArray(obj)) { let n = { ds: 0, q: 0, f: 0 }; for (const o of obj) { const r = await importPayload(o, true); n.ds += r.ds; n.q += r.q; n.f += r.f; } return n; }
-  if (!obj || typeof obj !== "object") throw new Error("format");
-  const fmt = String(obj.format || "");
-  if (fmt.startsWith("revids-backup/")) {
-    let n = { ds: 0, q: 0, f: 0 };
-    for (const [ref, data] of Object.entries(obj.images || {})) { try { await IMG.put(ref, String(data)); imgCache.set(ref, String(data)); } catch (e) {} }
-    for (const col of ["ds", "quiz", "scores", "fiches"]) for (const [id, v] of Object.entries(obj[col] || {})) {
-      await store.set(col, id, v); if (col === "ds") n.ds++; if (col === "quiz") n.q++; if (col === "fiches") n.f++;
-    }
-    if (obj.images) alerteImages();
-    return n;
+// Formats acceptés (format "revids/1") :
+//   quiz        {type:"quiz", quiz:{titre, matiere, chapitre, date}, questions:[…]}
+//   ancien quiz {ds:{titre, matiere, chapitre, date, heure}, questions:[…]} (sans type ; avec une date, crée aussi le DS du calendrier)
+//   fiche       {type:"fiche", fiche:{…}, blocs:[…]}
+//   calendrier  {type:"calendrier", evenements:[{titre, type, matiere, chapitre, date, heure, note, liensQuiz:[{titre, matiere}], liensFiches:[…]}]}
+// une liste de ceux-ci, ou une sauvegarde (format "revids-backup/2", ou l'ancienne "revids-backup/1").
+function typeDe(o) {
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const fmt = String(o.format || "");
+  if (fmt.startsWith("revids-backup/")) return "backup";
+  if (!fmt.startsWith("revids/")) return null;
+  if (o.type === "fiche") return Array.isArray(o.blocs) ? "fiche" : null;
+  if (o.type === "calendrier") return Array.isArray(o.evenements) ? "calendrier" : null;
+  if (((o.type === "quiz" && o.quiz) || (!o.type && o.ds)) && Array.isArray(o.questions)) return "quiz";
+  return null;
+}
+const N0 = () => ({ quiz: 0, q: 0, f: 0, ev: 0, qmaj: 0 });
+const addN = (a, b) => { for (const k in a) a[k] += b[k] || 0; return a; };
+async function importPayload(obj) {
+  if (Array.isArray(obj)) { const n = N0(); for (const o of obj) addN(n, await importPayload(o)); return n; }
+  const t = typeDe(obj);
+  if (t === "backup") return importBackup(obj);
+  if (t === "fiche") return importFiche(obj);
+  if (t === "calendrier") return importCalendrier(obj);
+  if (t === "quiz") return importQuiz(obj);
+  throw new Error("format");
+}
+async function importBackup(obj) {
+  const n = N0();
+  for (const [ref, data] of Object.entries(obj.images || {})) { try { await IMG.put(ref, String(data)); imgCache.set(ref, String(data)); } catch (e) {} }
+  const v1 = String(obj.format) === "revids-backup/1", d = v1 ? depuisV1(obj) : obj;
+  const cpt = { quiz: "quiz", questions: "q", fiches: "f", evenements: "ev" };
+  for (const col of COLS) {
+    // ancienne sauvegarde : un DS déjà présent dans le calendrier (et peut-être modifié) n'est pas écrasé
+    const entries = Object.entries(d[col] || {}).filter(([id]) => !(v1 && col === "evenements" && evOf(id)));
+    if (!entries.length) continue;
+    await store.setMany(col, entries);
+    if (cpt[col]) n[cpt[col]] += entries.length;
   }
-  if (fmt.startsWith("revids/") && obj.type === "fiche") return importFiche(obj);
-  if (!fmt.startsWith("revids/") || !obj.ds || !Array.isArray(obj.questions)) throw new Error("format");
-  const titre = String(obj.ds.titre || "").trim() || "DS importé";
-  // Même titre et même date : on complète le DS existant au lieu d'en créer un deuxième
-  let d = S.ds.find(x => x.titre === titre && (x.date || "") === (obj.ds.date || ""));
-  let dsId = d ? d.id : uid(), n = { ds: 0, q: 0, f: 0 };
-  const chapitre = String(obj.ds.chapitre || "").trim();
-  if (!d) {
-    await store.set("ds", dsId, { titre, matiere: String(obj.ds.matiere || ""), chapitre, date: String(obj.ds.date || ""), heure: String(obj.ds.heure || ""), createdAt: new Date().toISOString() });
-    n.ds = 1;
-  } else if (chapitre && !d.chapitre) await store.update("ds", dsId, { chapitre });
-  const existing = new Set(S.quiz.filter(q => q.dsId === dsId).map(q => norm(q.question)));
-  const t0 = Date.now();
+  if (obj.images) alerteImages();
+  return n;
+}
+async function importQuiz(obj) {
+  const ancien = !obj.type, m = ancien ? obj.ds : obj.quiz;
+  const titre = String(m.titre || "").trim() || "Quiz importé", date = String(m.date || ""), matiere = String(m.matiere || "").trim();
+  const chapitre = String(m.chapitre || "").trim(), heure = /^\d{2}:\d{2}$/.test(String(m.heure || "")) ? String(m.heure) : "";
+  // Même titre et même date : on complète le quiz existant au lieu d'en créer un deuxième
+  const d = S.quiz.find(x => x.titre === titre && (x.date || "") === date);
+  const quizId = d ? d.id : uid(), n = N0();
+  if (!d) { await store.set("quiz", quizId, { titre, matiere, chapitre, date, createdAt: new Date().toISOString() }); n.quiz = 1; }
+  else if (chapitre && !d.chapitre) await store.update("quiz", quizId, { chapitre });
+  const existing = new Set(S.questions.filter(q => q.quizId === quizId).map(q => norm(q.question)));
+  const t0 = Date.now(), nouvelles = [];
   for (let i = 0; i < obj.questions.length; i++) {
     const q = obj.questions[i] || {}, type = q.type;
     const question = String(q.question || "").trim();
     if (!question || !TYPES[type] || existing.has(norm(question))) continue;
-    const v = { dsId, type, question, explication: String(q.explication || ""), auteur: q.auteur === "moi" ? "moi" : "claude", boite: 0, createdAt: new Date(t0 + i).toISOString() };
+    const v = { quizId, type, question, explication: String(q.explication || ""), auteur: q.auteur === "moi" ? "moi" : "claude", boite: 0, createdAt: new Date(t0 + i).toISOString() };
     if (type === "qcm") {
       if (!Array.isArray(q.choix) || q.choix.length < 2) continue;
       v.choix = q.choix.map(String); v.bonne = Math.max(0, Math.min(v.choix.length - 1, +q.bonne || 0));
@@ -417,12 +549,45 @@ async function importPayload(obj, silent) {
       const r = q.reponse !== undefined ? q.reponse : q.bonne;
       v.reponse = r === true || /^(v|vrai|true)$/i.test(String(r));
     } else { if (!q.reponse) continue; v.reponse = String(q.reponse); }
-    await store.set("quiz", uid() + i, v); existing.add(norm(question)); n.q++;
+    nouvelles.push([uid() + i, v]); existing.add(norm(question));
+  }
+  if (nouvelles.length) await store.setMany("questions", nouvelles);
+  n.q = nouvelles.length; if (!n.quiz) n.qmaj = n.q;
+  // Ancien fichier daté : le DS arrive dans le calendrier, relié à ce quiz
+  if (ancien && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    const e = S.evenements.find(x => norm(x.titre) === norm(titre) && x.date === date);
+    if (e) { if (!(e.liensQuiz || []).includes(quizId)) await relier(e.id, "quiz", [quizId]); }
+    else { await store.set("evenements", evOf("ev_" + quizId) ? uid() : "ev_" + quizId, evDepuisQuiz({ titre, matiere, chapitre, date, heure }, quizId)); n.ev = 1; }
+  }
+  return n;
+}
+// Fichier calendrier : un DS de même titre + date + matière qu'un DS existant le met à jour (liens ajoutés, rien retiré).
+// Les liens désignent les quiz / fiches par titre (+ matière) ; ceux qu'on ne trouve pas sont ignorés.
+async function importCalendrier(obj) {
+  const n = N0();
+  const resoudre = (l, kind) => [...new Set((Array.isArray(l) ? l : []).map(r => {
+    const t = norm(typeof r === "string" ? r : r && r.titre), m = norm(r && typeof r === "object" ? r.matiere : "");
+    const x = t && S[kind].find(y => norm(y.titre) === t && (!m || norm(y.matiere) === m));
+    return x ? x.id : null;
+  }).filter(Boolean))];
+  for (const x of obj.evenements) {
+    if (!x || typeof x !== "object") continue;
+    const date = String(x.date || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const titre = String(x.titre || "").trim() || "DS", matiere = String(x.matiere || "").trim();
+    const v = { titre, matiere, chapitre: String(x.chapitre || "").trim(), date, heure: /^\d{2}:\d{2}$/.test(String(x.heure || "")) ? String(x.heure) : "",
+      type: String(x.type || "").trim() || "DS", note: String(x.note || "") };
+    const lq = resoudre(x.liensQuiz, "quiz"), lf = resoudre(x.liensFiches, "fiches");
+    const old = S.evenements.find(e => norm(e.titre) === norm(titre) && e.date === date && norm(e.matiere) === norm(matiere));
+    if (old) {
+      const ex = new Set([...lq, ...lf]);
+      await store.update("evenements", old.id, { ...v, liensQuiz: [...new Set([...(old.liensQuiz || []), ...lq])], liensFiches: [...new Set([...(old.liensFiches || []), ...lf])], exclus: (old.exclus || []).filter(i => !ex.has(i)) });
+    } else { await store.set("evenements", uid(), { ...v, liensQuiz: lq, liensFiches: lf, exclus: [], createdAt: new Date().toISOString() }); n.ev++; }
   }
   return n;
 }
 // Fiche : même titre et même matière qu'une fiche existante = remplacement (l'état « révisée » est gardé,
-// sauf si le fichier précise "revisee").
+// sauf si le fichier précise "revisee"). Même identifiant : les liens avec les DS sont conservés.
 const BLOCS = ["titre", "texte", "definition", "liste", "formule", "exemple", "attention", "tableau", "image"];
 async function importFiche(obj) {
   const m = obj.fiche && typeof obj.fiche === "object" ? obj.fiche : obj;
@@ -445,13 +610,10 @@ async function importFiche(obj) {
     createdAt: old && old.createdAt ? old.createdAt : new Date().toISOString() };
   await store.set("fiches", old ? old.id : uid(), v);
   if (refsOf(v).length) alerteImages();
-  return { ds: 0, q: 0, f: 1 };
+  return { ...N0(), f: 1 };
 }
-async function importText(text) {
-  let obj;
-  try { obj = JSON.parse(text.replace(/^﻿/, "")); } catch (e) { throw new Error("json"); }
-  return importPayload(obj);
-}
+const lireJSON = text => { try { return JSON.parse(String(text || "").replace(/^﻿/, "")); } catch (e) { throw new Error("json"); } };
+async function importText(text) { return importPayload(lireJSON(text)); }
 async function saveFile(name, text) {
   const Fs = plugin("Filesystem"), Share = plugin("Share");
   if (isNative() && Fs && Share) {
@@ -473,11 +635,11 @@ async function backup() {
   const pack = col => Object.fromEntries(S[col].map(({ id, ...v }) => [id, v]));
   const images = {};
   for (const f of S.fiches) for (const r of refsOf(f)) { const d = await imageData(r); if (d) images[r] = d; }
-  return JSON.stringify({ format: "revids-backup/1", exportedAt: new Date().toISOString(), ds: pack("ds"), quiz: pack("quiz"), scores: pack("scores"), fiches: pack("fiches"), images }, null, 1);
+  return JSON.stringify({ format: "revids-backup/2", exportedAt: new Date().toISOString(), ...Object.fromEntries(COLS.map(c => [c, pack(c)])), images }, null, 1);
 }
-function dsFile(dsId) {
-  const d = S.ds.find(x => x.id === dsId);
-  const questions = qOf(dsId).map(q => {
+function quizFile(quizId) {
+  const d = quizOf(quizId);
+  const questions = qOf(quizId).map(q => {
     const e = { type: q.type, question: q.question };
     if (q.type === "qcm") { e.choix = q.choix; e.bonne = q.bonne; } else e.reponse = q.reponse;
     if (q.explication) e.explication = q.explication;
@@ -486,8 +648,8 @@ function dsFile(dsId) {
   });
   const meta = { titre: d.titre, matiere: d.matiere || "" };
   if (d.chapitre) meta.chapitre = d.chapitre;
-  Object.assign(meta, { date: d.date || "", heure: d.heure || "" });
-  return JSON.stringify({ format: "revids/1", ds: meta, questions }, null, 2);
+  if (d.date) meta.date = d.date;
+  return JSON.stringify({ format: "revids/1", type: "quiz", quiz: meta, questions }, null, 2);
 }
 async function ficheFile(id) {
   const f = S.fiches.find(x => x.id === id), blocs = [];
@@ -498,14 +660,37 @@ async function ficheFile(id) {
   }
   return JSON.stringify({ format: "revids/1", type: "fiche", fiche: { titre: f.titre, matiere: f.matiere || "", chapitre: f.chapitre || "", date: f.date || "" }, blocs }, null, 2);
 }
-const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "ds";
+// Calendrier partagé : liens manuels désignés par titre + matière (résolus en ids à l'import)
+function calendrierFile() {
+  const ref = (kind, ids) => ids.map(id => S[kind].find(x => x.id === id)).filter(Boolean).map(x => ({ titre: x.titre, matiere: x.matiere || "" }));
+  const evenements = evTries().map(e => {
+    const o = { titre: e.titre, type: e.type || "DS", matiere: e.matiere || "", chapitre: e.chapitre || "", date: e.date };
+    if (e.heure) o.heure = e.heure; if (e.note) o.note = e.note;
+    const lq = ref("quiz", e.liensQuiz || []), lf = ref("fiches", e.liensFiches || []);
+    if (lq.length) o.liensQuiz = lq; if (lf.length) o.liensFiches = lf;
+    return o;
+  });
+  return JSON.stringify({ format: "revids/1", type: "calendrier", evenements }, null, 2);
+}
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "revids";
+// « 2 quiz et 1 fiche ajoutés », « 1 DS ajouté au calendrier »
+function bilan(n) {
+  const parts = [];
+  if (n.quiz) parts.push(`${n.quiz} quiz`);
+  if (n.f) parts.push(`${n.f} ${pl(n.f, "fiche")}`);
+  if (n.ev) parts.push(`${n.ev} DS`);
+  const tot = n.quiz + n.f + n.ev, masc = n.quiz || n.ev;
+  let msg = parts.length ? `${parts.length > 1 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts[0]} ${masc ? pl(tot, "ajouté") : pl(tot, "ajoutée")}` : "";
+  if (n.qmaj) msg += `${msg ? " · " : ""}${n.qmaj} ${pl(n.qmaj, "question")} ${pl(n.qmaj, "ajoutée")} à ${pl(n.qmaj, "un quiz existant", "des quiz existants")}`;
+  return msg;
+}
 
 function vTransfer() {
   return `${header("Importer et sauvegarder", true)}
   <div class="stack">
     <div class="card stack">
-      <h2>Importer un DS ou une fiche</h2>
-      <p class="muted" style="margin:0">Choisis un ou plusieurs fichiers <b>.revids</b> préparés par Claude (DS ou fiches de révision), ou une sauvegarde RéviDS.</p>
+      <h2>Importer un quiz, une fiche ou des DS</h2>
+      <p class="muted" style="margin:0">Choisis un ou plusieurs fichiers <b>.revids</b> préparés par Claude (quiz, fiches de révision, calendrier de DS), ou une sauvegarde RéviDS. Les anciens fichiers de DS s'importent toujours.</p>
       <input type="file" id="f-file" multiple accept="*/*" hidden>
       <button class="primary block" id="pickfile">Choisir un fichier</button>
       <label for="f-paste" style="margin:4px 0 0">Ou colle le contenu du fichier</label>
@@ -515,7 +700,7 @@ function vTransfer() {
     ${syncCard()}
     <div class="card stack">
       <h2>Sauvegarder</h2>
-      <p class="muted" style="margin:0">Tes DS, tes questions, tes notes et tes fiches sont stockés uniquement sur ce téléphone. Fais une sauvegarde de temps en temps (Drive, mail…) : elle se réimporte ici.</p>
+      <p class="muted" style="margin:0">Tes quiz, tes questions, tes notes, tes fiches et ton calendrier sont stockés uniquement sur cet appareil. Fais une sauvegarde de temps en temps (Drive, mail…) : elle se réimporte ici.</p>
       <button class="block" id="dobackup">Exporter une sauvegarde</button>
       <p class="muted" id="imgsize" style="margin:0;font-size:.85rem" hidden></p>
     </div>
@@ -523,123 +708,123 @@ function vTransfer() {
 }
 after.transfer = () => {
   const report = n => {
-    const parts = [];
-    if (n.ds) parts.push(`${n.ds} DS`);
-    if (n.q) parts.push(`${n.q} question${n.q > 1 ? "s" : ""}`);
-    if (n.f) parts.push(`${n.f} fiche${n.f > 1 ? "s" : ""}`);
-    toast(parts.length ? `Importé : ${parts.join(", ")}` : "Rien de nouveau : ces questions sont déjà là.");
-    if (n.f && !n.ds && !n.q) tab = "fiches"; else if ((n.ds || n.q) && !n.f) tab = "quiz";
+    toast(bilan(n) || (n.q ? `${n.q} ${pl(n.q, "question")} ${pl(n.q, "importée")}` : "Rien de nouveau : tout est déjà là."));
+    if (n.f && !n.quiz && !n.q && !n.ev) tab = "fiches"; else if (n.ev && !n.quiz && !n.q && !n.f) tab = "cal"; else if ((n.quiz || n.q) && !n.f) tab = "quiz";
   };
-  const toList = () => go({ name: tab === "fiches" ? "fiches" : "home" });
-  const fail = e => toast(e && e.message === "json" ? "Ce fichier n'est pas un fichier RéviDS valide (JSON illisible)." : "Format non reconnu : il faut un fichier .revids ou une sauvegarde RéviDS.");
+  const toList = () => go({ name: LISTE[tab] || "home" });
+  const fail = e => toast(e && e.code === "quota_exceeded" ? "Stockage plein : import interrompu." : e && e.message === "json" ? "Ce fichier n'est pas un fichier RéviDS valide (JSON illisible)." : "Format non reconnu : il faut un fichier .revids ou une sauvegarde RéviDS.");
   imagesTaille().then(t => { const el = document.getElementById("imgsize"); if (el && t) { el.hidden = false; el.textContent = `Images des fiches : ${fmtMo(t)}${t > IMG_SEUIL ? " (beaucoup : la sauvegarde sera lourde)" : ""}.`; } });
   const fi = document.getElementById("f-file");
   document.getElementById("pickfile").addEventListener("click", () => fi.click());
   fi.addEventListener("change", async () => {
-    let tot = { ds: 0, q: 0, f: 0 };
-    for (const f of fi.files) { try { const n = await importText(await f.text()); tot.ds += n.ds; tot.q += n.q; tot.f += n.f || 0; } catch (e) { fail(e); fi.value = ""; return; } }
+    const tot = N0();
+    for (const f of fi.files) { try { addN(tot, await importText(await f.text())); } catch (e) { fail(e); fi.value = ""; return; } }
     fi.value = ""; report(tot); toList();
   });
   document.getElementById("dopaste").addEventListener("click", async () => {
     const t = document.getElementById("f-paste").value.trim(); if (!t) { toast("Colle d'abord le contenu d'un fichier."); return; }
     try { report(await importText(t)); toList(); } catch (e) { fail(e); }
   });
-  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
-  on("syncpick", async () => {
-    try { const r = await DS_SYNC().pickFolder(); if (!r || !r.uri) return; SYNC.set({ uri: r.uri, nom: r.nom || "", vus: {}, dernier: "" }); render(); scanDossier(true); }
-    catch (e) { if (!/annul|cancel/i.test(String(e && e.message))) toast("Impossible d'ouvrir le sélecteur de dossier."); }
-  });
-  on("syncnow", () => scanDossier(true));
-  on("syncoff", async () => {
-    const c = SYNC.get(); if (!c) return;
-    try { await DS_SYNC().releaseFolder({ uri: c.uri }); } catch (e) {}
-    SYNC.set(null); render(); toast("Dossier retiré. Rien n'a été supprimé dans l'appli.");
-  });
+  app.querySelectorAll("[data-sync]").forEach(b => b.addEventListener("click", async () => {
+    const k = b.dataset.k, act = b.dataset.sync;
+    if (act === "pick") {
+      try { const r = await DS_SYNC().pickFolder(); if (!r || !r.uri) return; SYNC.set(k, { uri: r.uri, nom: r.nom || "", vus: {}, dernier: "" }); render(); scanDossiers(true); }
+      catch (e) { if (!/annul|cancel/i.test(String(e && e.message))) toast("Impossible d'ouvrir le sélecteur de dossier."); }
+    } else if (act === "now") scanDossiers(true);
+    else if (act === "off") {
+      const c = SYNC.get(k); if (!c) return;
+      const autre = SYNC.get(k === "quiz" ? "fiches" : "quiz");
+      if (!autre || autre.uri !== c.uri) { try { await DS_SYNC().releaseFolder({ uri: c.uri }); } catch (e) {} } // même dossier choisi deux fois : l'accès reste pour l'autre
+      SYNC.set(k, null); render(); toast("Dossier retiré. Rien n'a été supprimé dans l'appli.");
+    }
+  }));
   document.getElementById("dobackup").addEventListener("click", async () => {
-    const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    try { await saveFile(`revids-sauvegarde-${stamp}.json`, await backup()); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Export impossible."); }
+    try { await saveFile(`revids-sauvegarde-${ymd(new Date())}.json`, await backup()); } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast("Export impossible."); }
   });
 };
 
 
-/* ---------- dossier de synchro (APK Android : Storage Access Framework, plugin natif « DossierSynchro ») ---------- */
-// Au lancement et à chaque retour au premier plan : importe les .revids / .json nouveaux ou modifiés du dossier choisi.
-// Un fichier retiré du dossier ne supprime rien ; les sauvegardes (revids-backup) sont ignorées.
-const SKEY = "revids-synchro";
+/* ---------- dossiers de synchro (APK Android : Storage Access Framework, plugin natif « DossierSynchro ») ---------- */
+// Deux dossiers choisis séparément. Au lancement et à chaque retour au premier plan : importe les .revids / .json
+// nouveaux ou modifiés. Le dossier des quiz n'accepte que les quiz (ancien format compris) et les calendriers,
+// celui des fiches que les fiches ; un fichier du mauvais type est ignoré et signalé. Un fichier retiré ne supprime rien ;
+// les sauvegardes (revids-backup) sont ignorées.
+const DOSSIERS = {
+  quiz: { cle: "revids-synchro-quiz", nom: "Dossier des quiz", accepte: ["quiz", "calendrier"], aide: "les quiz et les calendriers de DS (.revids)" },
+  fiches: { cle: "revids-synchro-fiches", nom: "Dossier des fiches", accepte: ["fiche"], aide: "les fiches de révision (.revids)" }
+};
+// Ancien dossier unique (version 3) → « Dossier des quiz », avec sa mémoire des fichiers déjà vus
+try { const old = localStorage.getItem("revids-synchro"); if (old) { if (!localStorage.getItem(DOSSIERS.quiz.cle)) localStorage.setItem(DOSSIERS.quiz.cle, old); localStorage.removeItem("revids-synchro"); } } catch (e) {}
 const SYNC = {
-  get() { try { const c = JSON.parse(localStorage.getItem(SKEY) || "null"); return c && c.uri ? c : null; } catch (e) { return null; } },
-  set(c) { try { if (c) localStorage.setItem(SKEY, JSON.stringify(c)); else localStorage.removeItem(SKEY); } catch (e) {} }
+  get(k) { try { const c = JSON.parse(localStorage.getItem(DOSSIERS[k].cle) || "null"); return c && c.uri ? c : null; } catch (e) { return null; } },
+  set(k, c) { try { if (c) localStorage.setItem(DOSSIERS[k].cle, JSON.stringify(c)); else localStorage.removeItem(DOSSIERS[k].cle); } catch (e) {} }
 };
 const DS_SYNC = () => plugin("DossierSynchro");
 const syncDispo = () => isNative() && !!DS_SYNC();
 const fmtQuand = iso => { const d = new Date(iso); if (isNaN(d)) return ""; const auj = ymd(d) === ymd(new Date()); return (auj ? "aujourd'hui" : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
 let scanEnCours = false;
 function syncCard() {
-  if (!syncDispo()) return `<div class="card stack"><h2>Dossier de synchro</h2><p class="notice" style="margin:0">Synchro de dossier indisponible sur iPhone : utilise l'import (plusieurs fichiers possibles).</p></div>`;
-  const c = SYNC.get();
-  if (!c) return `<div class="card stack">
-      <h2>Dossier de synchro</h2>
-      <p class="muted" style="margin:0">Choisis un dossier du téléphone : les fichiers <b>.revids</b> qui y arrivent sont importés tout seuls, à chaque ouverture de l'appli.</p>
-      <button class="block" id="syncpick">Choisir un dossier</button>
-    </div>`;
-  const n = Object.keys(c.vus || {}).length;
-  return `<div class="card stack">
-      <h2>Dossier de synchro</h2>
+  if (!syncDispo()) return `<div class="card stack"><h2>Dossiers de synchro</h2><p class="notice" style="margin:0">Synchro de dossier indisponible sur iPhone : utilise l'import (plusieurs fichiers possibles).</p></div>`;
+  const un = k => {
+    const D = DOSSIERS[k], c = SYNC.get(k);
+    if (!c) return `<div class="stack" style="gap:8px"><b>${D.nom}</b><p class="muted" style="margin:0;font-size:.88rem">Pour ${D.aide}.</p><button class="block" data-sync="pick" data-k="${k}">Choisir</button></div>`;
+    const n = Object.keys(c.vus || {}).length;
+    return `<div class="stack" style="gap:8px"><b>${D.nom}</b>
       <div class="syncinfo"><b>📁 ${esc(c.nom || "Dossier choisi")}</b><div class="muted">${c.dernier ? `Dernier scan ${esc(fmtQuand(c.dernier))} · ${n} ${pl(n, "fichier")} suivi${n > 1 ? "s" : ""}` : "Pas encore scanné"}</div></div>
-      <p class="muted" style="margin:0;font-size:.85rem">Scan automatique au lancement et au retour dans l'appli. Supprimer un fichier du dossier ne supprime rien ici ; les sauvegardes sont ignorées.</p>
-      <button class="primary block" id="syncnow"${scanEnCours ? " disabled" : ""}>${scanEnCours ? "Synchronisation…" : "Synchroniser maintenant"}</button>
-      <button class="ghost block" id="syncoff">Retirer le dossier</button>
+      <div class="row" style="flex-wrap:nowrap"><button style="flex:1" data-sync="pick" data-k="${k}">Choisir</button><button class="primary" style="flex:1.4" data-sync="now" data-k="${k}"${scanEnCours ? " disabled" : ""}>${scanEnCours ? "Synchro…" : "Synchroniser"}</button><button class="ghost" data-sync="off" data-k="${k}">Retirer</button></div></div>`;
+  };
+  return `<div class="card stack">
+      <h2>Dossiers de synchro</h2>
+      <p class="muted" style="margin:0">Les fichiers <b>.revids</b> qui arrivent dans ces dossiers du téléphone sont importés tout seuls, à chaque ouverture de l'appli.</p>
+      ${un("quiz")}<hr class="sep">${un("fiches")}
+      <p class="muted" style="margin:0;font-size:.85rem">Un fichier du mauvais type est ignoré et signalé. Supprimer un fichier d'un dossier ne supprime rien ici ; les sauvegardes sont ignorées.</p>
     </div>`;
 }
-async function scanDossier(manuel) {
-  const c = SYNC.get(), P = DS_SYNC();
-  if (!c || !P || !isNative() || scanEnCours || !loaded) return;
-  scanEnCours = true; if (view.name === "transfer") render();
-  const nouv = {}, invalides = [];
-  let nDs = 0, nF = 0, nQmaj = 0;
-  try {
-    let fichiers;
-    try { fichiers = (await P.listFiles({ uri: c.uri })).files || []; }
-    catch (e) { toast("Accès au dossier de synchro perdu : choisis-le à nouveau (Importer › Dossier de synchro).", 5000); return; }
-    for (const f of fichiers) {
-      const name = String(f.name || "");
-      if (!/\.(revids|json)$/i.test(name)) continue;
-      const sig = { lastModified: +f.lastModified || 0, size: +f.size || 0 };
-      nouv[name] = sig;
-      const avant = (c.vus || {})[name];
-      if (avant && avant.lastModified === sig.lastModified && avant.size === sig.size) continue; // inchangé
-      if (/^revids-sauvegarde/i.test(name)) continue;
-      try {
-        const { text } = await P.readFile({ uri: f.uri });
-        let obj; try { obj = JSON.parse(String(text || "").replace(/^﻿/, "")); } catch (e) { throw new Error("json"); }
-        const items = Array.isArray(obj) ? obj : [obj];
-        if (items.some(o => o && String(o.format || "").startsWith("revids-backup/"))) continue; // sauvegarde : jamais importée automatiquement
-        for (const o of items) {
-          const n = await importPayload(o, true);
-          if (n.f) nF += n.f; else if (n.ds) nDs += n.ds; else if (n.q) nQmaj += n.q; // n.q seul : questions ajoutées à un DS existant
-        }
-      } catch (e) { invalides.push(name); }
-    }
-    SYNC.set(Object.assign({}, SYNC.get() || c, { vus: nouv, dernier: new Date().toISOString() }));
-    const parts = [];
-    if (nDs) parts.push(`${nDs} DS`);
-    if (nF) parts.push(`${nF} ${pl(nF, "fiche")}`);
-    let msg = parts.length ? `${parts.join(" et ")} ${nDs ? pl(nDs + nF, "ajouté") : pl(nF, "ajoutée")}` : "";
-    if (nQmaj) msg += `${msg ? " · " : ""}${nQmaj} ${pl(nQmaj, "question")} ${pl(nQmaj, "ajoutée")} à ${pl(nQmaj, "un DS existant", "des DS existants")}`;
-    if (msg) msg += " depuis le dossier";
-    if (invalides.length) msg += `${msg ? " · " : ""}${invalides.length} ${pl(invalides.length, "fichier invalide", "fichiers invalides")} : ${invalides.slice(0, 2).join(", ")}${invalides.length > 2 ? "…" : ""}`;
-    if (msg) toast(msg, invalides.length ? 6000 : 4000);
-    else if (manuel) toast("Dossier à jour : rien de nouveau.");
-  } finally {
-    scanEnCours = false;
-    if (view.name === "transfer") render();
+async function scanUn(k, t) {
+  const c = SYNC.get(k), P = DS_SYNC(), D = DOSSIERS[k];
+  let fichiers;
+  try { fichiers = (await P.listFiles({ uri: c.uri })).files || []; }
+  catch (e) { t.perdus.push(D.nom.toLowerCase()); return; }
+  const nouv = {};
+  for (const f of fichiers) {
+    const name = String(f.name || "");
+    if (!/\.(revids|json)$/i.test(name)) continue;
+    const sig = { lastModified: +f.lastModified || 0, size: +f.size || 0 };
+    nouv[name] = sig;
+    const avant = (c.vus || {})[name];
+    if (avant && avant.lastModified === sig.lastModified && avant.size === sig.size) continue; // inchangé
+    if (/^revids-sauvegarde/i.test(name)) continue;
+    try {
+      const obj = lireJSON((await P.readFile({ uri: f.uri })).text);
+      const items = Array.isArray(obj) ? obj : [obj], types = items.map(typeDe);
+      if (types.includes("backup")) continue; // sauvegarde : jamais importée automatiquement
+      if (types.some(x => !x)) throw new Error("format");
+      if (types.some(x => !D.accepte.includes(x))) { t.mauvais.push(name); continue; }
+      for (const o of items) addN(t.n, await importPayload(o));
+    } catch (e) { t.invalides.push(name); }
   }
+  SYNC.set(k, Object.assign({}, SYNC.get(k) || c, { vus: nouv, dernier: new Date().toISOString() }));
+}
+async function scanDossiers(manuel) {
+  if (!syncDispo() || scanEnCours || !loaded) return;
+  const ks = Object.keys(DOSSIERS).filter(k => SYNC.get(k)); if (!ks.length) return;
+  scanEnCours = true; if (view.name === "transfer") render();
+  const t = { n: N0(), invalides: [], mauvais: [], perdus: [] };
+  try { for (const k of ks) await scanUn(k, t); }
+  finally { scanEnCours = false; if (view.name === "transfer") render(); }
+  const liste = l => `${l.slice(0, 2).join(", ")}${l.length > 2 ? "…" : ""}`;
+  let msg = bilan(t.n);
+  if (t.mauvais.length) msg += `${msg ? " · " : ""}${t.mauvais.length} ${pl(t.mauvais.length, "fichier ignoré", "fichiers ignorés")} (mauvais dossier) : ${liste(t.mauvais)}`;
+  if (t.invalides.length) msg += `${msg ? " · " : ""}${t.invalides.length} ${pl(t.invalides.length, "fichier invalide", "fichiers invalides")} : ${liste(t.invalides)}`;
+  if (t.perdus.length) msg += `${msg ? " · " : ""}Accès perdu au ${t.perdus.join(" et au ")} : choisis-le à nouveau (Importer)`;
+  if (msg) toast(msg, t.invalides.length || t.mauvais.length || t.perdus.length ? 6500 : 4000);
+  else if (manuel) toast("Dossiers à jour : rien de nouveau.");
 }
 function setupSync() {
   if (!isNative()) return;
   const App = plugin("App");
-  if (App) App.addListener("resume", () => scanDossier(false));
-  const auDemarrage = () => loaded ? scanDossier(false) : setTimeout(auDemarrage, 150);
+  if (App) App.addListener("resume", () => scanDossiers(false));
+  const auDemarrage = () => loaded ? scanDossiers(false) : setTimeout(auDemarrage, 150);
   auDemarrage();
 }
 
@@ -650,19 +835,37 @@ function setupBackButton() {
     const z = document.querySelector(".zoom"); if (z) { z.remove(); return; }
     const sh = document.querySelector(".sheet-bg"); if (sh) { sh._close(false); return; }
     if (SEL) { SEL = null; render(); return; } // quitte le mode sélection sans rien supprimer
-    if (view.name === "home" || view.name === "fiches") { App.exitApp(); return; }
-    const b = app.querySelector('[data-act="back"],[data-act="quit"],[data-act="todss"]');
-    if (b) b.click(); else go({ name: tab === "fiches" ? "fiches" : "home" });
+    if (Object.values(LISTE).includes(view.name)) { App.exitApp(); return; }
+    const b = app.querySelector('[data-act="back"],[data-act="quit"],[data-act="toquiz"]');
+    if (b) b.click(); else go({ name: LISTE[tab] || "home" });
   });
 }
 
 /* ---------- navigation ---------- */
+// Onglets : Quiz · Fiches · Calendrier. Chaque vue appartient à un onglet (les autres gardent l'onglet courant).
+const LISTE = { quiz: "home", fiches: "fiches", cal: "cal" };
+const ONGLET = { home: "quiz", quizPage: "quiz", quizForm: "quiz", qForm: "quiz", import: "quiz", setup: "quiz", quiz: "quiz", result: "quiz",
+  fiches: "fiches", fiche: "fiches", ficheForm: "fiches", cal: "cal", ev: "cal", evForm: "cal" };
 function go(v) {
   SEL = null;
   if (v.name !== "quiz") arreterChrono();
-  if (v.name === "fiches" || v.name === "fiche") tab = "fiches";
-  else if (v.name !== "transfer") tab = "quiz";
+  if (ONGLET[v.name]) tab = ONGLET[v.name];
   view = v; render(); window.scrollTo(0, 0);
+}
+// Retour : vers l'écran d'où l'on vient (v.from), sinon vers le parent logique
+function retour() {
+  const v = view;
+  if (v.from) { go(v.from); return; }
+  const parent = {
+    fiche: { name: "fiches" }, ficheForm: { name: "fiche", id: v.id }, transfer: { name: LISTE[tab] || "home" },
+    quizPage: { name: "home" }, quizForm: v.id ? { name: "quizPage", id: v.id } : { name: "home" },
+    qForm: { name: "quizPage", id: v.quizId }, import: { name: "quizPage", id: v.quizId },
+    setup: v.cfg && v.cfg.quizId ? { name: "quizPage", id: v.cfg.quizId } : { name: "home" },
+    ev: { name: "cal" }, evForm: v.id ? { name: "ev", id: v.id } : { name: "cal" }, lier: { name: "ev", id: v.id },
+    lierEv: { name: v.kind === "quiz" ? "quizPage" : "fiche", id: v.id }
+  }[v.name];
+  if (v.name === "qForm" || v.name === "import") qDraft = null;
+  go(parent || { name: "home" });
 }
 function toast(msg, ms) {
   let t = document.getElementById("toast");
@@ -678,8 +881,9 @@ function header(title, back, right) {
 /* ---------- rendu ---------- */
 function render() {
   if (!loaded) return;
-  const fn = { home: vHome, ds: vDs, dsForm: vDsForm, qForm: vQForm, import: vImport, quiz: vQuiz, result: vResult, transfer: vTransfer, fiches: vFiches, fiche: vFiche, setup: vSetup }[view.name] || vHome;
-  const withTabs = ["home", "ds", "transfer", "fiches", "fiche"].includes(view.name);
+  const fn = { home: vHome, quizPage: vQuizPage, quizForm: vQuizForm, qForm: vQForm, import: vImport, quiz: vQuiz, result: vResult, transfer: vTransfer,
+    fiches: vFiches, fiche: vFiche, ficheForm: vFicheForm, setup: vSetup, cal: vCal, ev: vEv, evForm: vEvForm, lier: vLier, lierEv: vLierEv }[view.name] || vHome;
+  const withTabs = ["home", "quizPage", "transfer", "fiches", "fiche", "cal", "ev"].includes(view.name);
   if (SEL && SEL.kind !== listKind()) SEL = null;
   app.innerHTML = fn() + (withTabs ? (SEL ? selBar() : tabBar()) : "");
   app.classList.toggle("tabs", withTabs); document.body.classList.toggle("tabs", withTabs);
@@ -689,7 +893,7 @@ function render() {
 
 function tabBar() {
   const t = (id, label) => `<button data-act="tab" data-tab="${id}"${tab === id ? ' aria-current="page"' : ""}><span>${label}</span></button>`;
-  return `<nav class="tabbar" aria-label="Onglets"><div class="in">${t("quiz", "Quiz")}${t("fiches", "Fiches")}</div></nav>`;
+  return `<nav class="tabbar" aria-label="Onglets"><div class="in">${t("quiz", "Quiz")}${t("fiches", "Fiches")}${t("cal", "Calendrier")}</div></nav>`;
 }
 
 /* ---------- filtres des listes (mémorisés) ---------- */
@@ -697,8 +901,6 @@ const FKEY = "revids-filtres";
 const F = { quiz: { matiere: "", statut: "", ordre: "asc" }, fiches: { matiere: "", statut: "", ordre: "asc" } };
 try { const raw = JSON.parse(localStorage.getItem(FKEY) || "{}"); for (const k of ["quiz", "fiches"]) Object.assign(F[k], raw[k] || {}); } catch (e) {}
 const saveF = () => { try { localStorage.setItem(FKEY, JSON.stringify(F)); } catch (e) {} };
-// Un DS est « fait » quand sa date + heure est passée (sans heure : à la fin de la journée)
-const dsFait = d => { if (!d.date) return false; const t = new Date(`${d.date}T${/^\d{2}:\d{2}$/.test(d.heure || "") ? d.heure : "23:59"}:00`); return !isNaN(t) && t < new Date(); };
 const ficheFaite = f => f.revisee === true;
 const matieres = items => [...new Set(items.map(x => (x.matiere || "").trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
 function filtered(kind, items, fait) {
@@ -729,69 +931,88 @@ const RECH = { quiz: "", fiches: "" };
 const mots = t => norm(t).split(" ").filter(Boolean);
 const trouve = (texte, m) => { const h = norm(texte); return m.every(w => h.includes(w)); };
 const texteQ = q => [q.question, ...(q.choix || []), typeof q.reponse === "string" ? q.reponse : "", q.explication].join(" ");
-const texteDs = d => [d.titre, d.matiere, d.chapitre].join(" ");
+const texteQuiz = d => [d.titre, d.matiere, d.chapitre].join(" ");
 const texteFiche = f => [f.titre, f.matiere, f.chapitre, ...(f.blocs || []).map(b => [b.texte, b.terme, b.titre, b.legende, ...(b.items || []), ...(b.entetes || []), ...(b.lignes || []).flat()].join(" "))].join(" ");
-const searchBox = kind => `<input type="search" class="search" data-search="${kind}" value="${esc(RECH[kind])}" placeholder="${kind === "quiz" ? "Rechercher un DS, une question…" : "Rechercher dans les fiches…"}" aria-label="Rechercher" autocomplete="off" enterkeyhint="search">`;
+const searchBox = kind => `<input type="search" class="search" data-search="${kind}" value="${esc(RECH[kind])}" placeholder="${kind === "quiz" ? "Rechercher un quiz, une question…" : "Rechercher dans les fiches…"}" aria-label="Rechercher" autocomplete="off" enterkeyhint="search">`;
 app.addEventListener("input", e => {
   const i = e.target.closest("input[data-search]"); if (!i) return;
   RECH[i.dataset.search] = i.value;
   const r = document.getElementById("results"); if (r) r.innerHTML = i.dataset.search === "quiz" ? quizList() : fichesList();
   if (SEL) majSelBar();
 });
-const noMatch = kind => `<div class="empty stack"><p class="muted" style="margin:0">Aucun${kind === "quiz" ? " DS" : "e fiche"} ne correspond à ${RECH[kind].trim() ? "ta recherche et " : ""}ces filtres.</p><button class="block" data-act="resetf" data-kind="${kind}">Tout afficher</button></div>`;
+const noMatch = kind => `<div class="empty stack"><p class="muted" style="margin:0">Aucun${kind === "quiz" ? " quiz" : "e fiche"} ne correspond à ${RECH[kind].trim() ? "ta recherche et " : ""}ces filtres.</p><button class="block" data-act="resetf" data-kind="${kind}">Tout afficher</button></div>`;
 
-// DS visibles avec les filtres + la recherche actuels (aussi utilisé par « Tout sélectionner »)
+// Compte à rebours d'un DS : J-n, l'heure le jour même, ✓ une fois passé
+function badgeEv(e) {
+  const n = daysLeft(e.date);
+  if (n === null) return `<div class="days">?<small>date</small></div>`;
+  if (evPasse(e)) return `<div class="days">✓<small>passé</small></div>`;
+  if (n <= 0) return `<div class="days soon"${e.heure ? ' style="font-size:.95rem"' : ""}>${e.heure ? esc(fmtHeure(e.heure)) : "J"}<small>auj.</small></div>`;
+  return `<div class="days ${n <= 3 ? "soon" : ""}">J-${n}<small>${n === 1 ? "demain" : "jours"}</small></div>`;
+}
+const badgeDate = (date, fait) => { const d = date ? new Date(date + "T00:00:00") : null, ok = d && !isNaN(d);
+  return `<div class="days ${fait ? "done" : ""}">${ok ? d.getDate() : "–"}<small>${ok ? esc(d.toLocaleDateString("fr-FR", { month: "short" })) : "date"}</small></div>`; };
+
+// Quiz visibles avec les filtres + la recherche actuels (aussi utilisé par « Tout sélectionner »)
 function quizVisible() {
-  const m = mots(RECH.quiz), base = filtered("quiz", S.ds, dsFait);
-  return m.length ? base.filter(d => trouve(texteDs(d), m) || qOf(d.id).some(q => trouve(texteQ(q), m))) : base;
+  const m = mots(RECH.quiz), base = filtered("quiz", S.quiz, quizFait);
+  return m.length ? base.filter(d => trouve(texteQuiz(d), m) || qOf(d.id).some(q => trouve(texteQ(q), m))) : base;
 }
 function quizList() {
   const m = mots(RECH.quiz);
-  const base = filtered("quiz", S.ds, dsFait);
+  const base = filtered("quiz", S.quiz, quizFait);
   const list = quizVisible();
   const cards = list.map(d => {
-    const n = daysLeft(d.date), qs = qOf(d.id), m = mastery(qs);
-    const badge = n === null ? `<div class="days">?<small>date</small></div>`
-      : n < 0 ? `<div class="days">✓<small>passé</small></div>`
-      : n === 0 ? `<div class="days soon"${d.heure ? ' style="font-size:.95rem"' : ""}>${d.heure ? esc(fmtHeure(d.heure)) : "J"}<small>auj.</small></div>`
-      : `<div class="days ${n <= 3 ? "soon" : ""}">J-${n}<small>${n === 1 ? "demain" : "jours"}</small></div>`;
-    return `<button class="ds ${dsFait(d) ? "past" : ""}${SEL ? " selm" : ""}" data-act="open" data-id="${esc(d.id)}"${selAttr(d.id)}>
-      ${selBox(d.id)}${badge}
-      <div class="t"><b>${esc(d.titre || "Sans titre")}</b><span>${d.heure ? `<b style="display:inline;font-family:var(--body);font-size:inherit;color:var(--ink)">${esc(fmtHeure(d.heure))}</b> · ` : ""}${[d.matiere, d.chapitre].filter(Boolean).map(esc).join(" · ")}${d.matiere || d.chapitre ? " · " : ""}${qs.length} question${qs.length > 1 ? "s" : ""}</span>
-        <div class="bar" style="margin-top:8px"><i style="width:${m}%"></i></div></div>
-      <div class="mastery">${m}%<div class="muted" style="font-weight:400;font-size:.72rem">maîtrisé</div></div>
+    const qs = qOf(d.id), mm = mastery(qs), fait = quizFait(d), next = prochainEv("quiz", d);
+    return `<button class="elem ${fait ? "past" : ""}${SEL ? " selm" : ""}" data-act="open" data-id="${esc(d.id)}"${selAttr(d.id)}>
+      ${selBox(d.id)}${next ? badgeEv(next) : badgeDate(d.date, fait)}
+      <div class="t"><b>${esc(d.titre || "Sans titre")}</b><span>${[d.matiere, d.chapitre].filter(Boolean).map(esc).join(" · ")}${d.matiere || d.chapitre ? " · " : ""}${qs.length} question${qs.length > 1 ? "s" : ""}</span>
+        <div class="bar" style="margin-top:8px"><i style="width:${mm}%"></i></div></div>
+      <div class="mastery">${mm}%<div class="muted" style="font-weight:400;font-size:.72rem">maîtrisé</div></div>
     </button>`;
   }).join("");
-  // Questions qui correspondent à la recherche, avec leur DS d'origine
+  // Questions qui correspondent à la recherche, avec leur quiz d'origine
   let hits = "";
   if (m.length && !SEL) {
     const ok = new Set(base.map(d => d.id));
-    const qs = S.quiz.filter(q => ok.has(q.dsId) && trouve(texteQ(q), m));
-    if (qs.length) hits = `<div class="card"><div class="eyebrow" style="margin-bottom:4px">${qs.length} question${qs.length > 1 ? "s" : ""} trouvée${qs.length > 1 ? "s" : ""}</div>${qs.slice(0, 30).map(q => `<button class="hit" data-act="open" data-id="${esc(q.dsId)}"><span>${esc(q.question)}</span><small>${esc((dsOf(q.dsId) || {}).titre || "")}</small></button>`).join("")}${qs.length > 30 ? `<p class="muted" style="margin:8px 0 0;font-size:.85rem">… et ${qs.length - 30} autres : précise ta recherche.</p>` : ""}</div>`;
+    const qs = S.questions.filter(q => ok.has(q.quizId) && trouve(texteQ(q), m));
+    if (qs.length) hits = `<div class="card"><div class="eyebrow" style="margin-bottom:4px">${qs.length} question${qs.length > 1 ? "s" : ""} trouvée${qs.length > 1 ? "s" : ""}</div>${qs.slice(0, 30).map(q => `<button class="hit" data-act="open" data-id="${esc(q.quizId)}"><span>${esc(q.question)}</span><small>${esc((quizOf(q.quizId) || {}).titre || "")}</small></button>`).join("")}${qs.length > 30 ? `<p class="muted" style="margin:8px 0 0;font-size:.85rem">… et ${qs.length - 30} autres : précise ta recherche.</p>` : ""}</div>`;
   }
-  return (cards || (S.ds.length ? noMatch("quiz") : "")) + hits;
+  return (cards || (S.quiz.length ? noMatch("quiz") : "")) + hits;
+}
+// Questions de tous les quiz reliés à un DS (pour le quiz mixte « réviser ce DS »)
+const questionsDuDs = e => reliesA(e, "quiz").flatMap(r => qOf(r.x.id));
+function rappelDs() {
+  const e = evTries().find(x => !evPasse(x) && daysLeft(x.date) !== null && daysLeft(x.date) <= 7);
+  if (!e) return "";
+  const n = daysLeft(e.date), nq = questionsDuDs(e).length, nf = reliesA(e, "fiches").length;
+  const dans = n <= 0 ? `aujourd'hui${e.heure ? " à " + fmtH(e.heure) : ""}` : n === 1 ? `demain${e.heure ? " à " + fmtH(e.heure) : ""}` : `dans ${n} jours (${fmtJM(e.date)}${e.heure ? " à " + fmtH(e.heure) : ""})`;
+  const quoi = nq ? `${nq} ${pl(nq, "question")} à réviser${nf ? ` · ${nf} ${pl(nf, "fiche")}` : ""}` : nf ? `${nf} ${pl(nf, "fiche")} ${pl(nf, "reliée")}` : "Rien de relié pour l'instant";
+  return `<div class="card due rappel">
+    <button class="rp-t" data-act="openev" data-id="${esc(e.id)}"><span class="eyebrow">${esc(e.type || "DS")} ${esc(dans)}</span><b>${esc(e.matiere ? `${e.matiere}${e.chapitre ? " · " + e.chapitre : ""}` : e.titre)}</b><span class="muted" style="font-size:.85rem">${esc(quoi)}</span></button>
+    <button class="primary" data-act="${nq ? "playev" : "openev"}" data-id="${esc(e.id)}">${nq ? "Réviser" : "Voir"}</button>
+  </div>`;
 }
 function vHome() {
-  const next = S.ds.filter(d => !dsFait(d) && d.date).sort((a, b) => (a.date + (a.heure || "99")).localeCompare(b.date + (b.heure || "99")))[0];
-  const due = S.quiz.filter(q => dsOf(q.dsId) && aRevoir(q)).length;
-  return `${header('<span class="hl">RéviDS</span>', false, S.ds.length && !SEL ? selBtn() : "")}
+  const due = S.questions.filter(q => quizOf(q.quizId) && aRevoir(q)).length;
+  return `${header('<span class="hl">RéviDS</span>', false, S.quiz.length && !SEL ? selBtn() : "")}
   <div class="stack">
-    ${next ? `<p class="muted" style="margin:0">Prochain DS : <b style="color:var(--ink)">${esc(next.titre)}</b>, ${esc(quand(next))}.</p>` : ""}
-    ${S.quiz.length ? `<div class="card due">${due ? `<div class="n">${due}</div><div style="flex:1;min-width:0"><b>question${due > 1 ? "s" : ""} à revoir aujourd'hui</b><div class="muted" style="font-size:.85rem">Répétition espacée : J+1, J+3, J+7, J+14, J+30</div></div><button class="primary" data-act="due">Réviser${due > 20 ? " (20)" : ""}</button>`
+    ${rappelDs()}
+    ${S.questions.length ? `<div class="card due">${due ? `<div class="n">${due}</div><div style="flex:1;min-width:0"><b>question${due > 1 ? "s" : ""} à revoir aujourd'hui</b><div class="muted" style="font-size:.85rem">Répétition espacée : J+1, J+3, J+7, J+14, J+30</div></div><button class="primary" data-act="due">Réviser${due > 20 ? " (20)" : ""}</button>`
       : `<div class="n">✓</div><div style="flex:1"><b>Rien à revoir aujourd'hui</b><div class="muted" style="font-size:.85rem">Reviens demain, ou lance un quiz mixte.</div></div>`}</div>
     <button class="block" data-act="mixte">Quiz mixte</button>` : ""}
-    ${S.ds.length ? searchBox("quiz") + filterBar("quiz", S.ds) : ""}
-    <div class="stack" id="results">${quizList() || `<div class="empty stack"><h2>Aucun DS pour l'instant</h2><p class="muted" style="margin:0">Crée ton premier DS, puis ajoute des questions ou envoie ton cours à Claude pour qu'il prépare le quiz.</p></div>`}</div>
-    <button class="primary block" data-act="newds">+ Nouveau DS</button>
-    <button class="block" data-act="transfer">Importer un DS · Sauvegarder</button>
+    ${S.quiz.length ? searchBox("quiz") + filterBar("quiz", S.quiz) : ""}
+    <div class="stack" id="results">${quizList() || `<div class="empty stack"><h2>Aucun quiz pour l'instant</h2><p class="muted" style="margin:0">Crée ton premier quiz, puis ajoute des questions ou envoie ton cours à Claude pour qu'il le prépare.</p></div>`}</div>
+    <button class="primary block" data-act="newquiz">+ Nouveau quiz</button>
+    <button class="block" data-act="transfer">Importer un quiz · Sauvegarder</button>
   </div>`;
 }
 
-/* ---------- sélection multiple (listes Quiz et Fiches) ---------- */
+/* ---------- sélection multiple (listes Quiz, Fiches et Calendrier) ---------- */
 // Appui long sur un élément ou bouton « Sélectionner » ; un appui coche / décoche au lieu d'ouvrir.
-let SEL = null; // { kind: "quiz" | "fiches", ids: Set }
-const listKind = () => view.name === "home" ? "quiz" : view.name === "fiches" ? "fiches" : null;
-const visibles = kind => kind === "quiz" ? quizVisible() : fichesVisible();
+let SEL = null; // { kind: "quiz" | "fiches" | "cal", ids: Set }
+const listKind = () => view.name === "home" ? "quiz" : view.name === "fiches" ? "fiches" : view.name === "cal" ? "cal" : null;
+const visibles = kind => kind === "quiz" ? quizVisible() : kind === "fiches" ? fichesVisible() : evTries();
 const selAttr = id => SEL ? ` aria-pressed="${SEL.ids.has(id)}"` : "";
 const selBox = id => SEL ? `<span class="selbox" aria-hidden="true">${SEL.ids.has(id) ? "✓" : ""}</span>` : "";
 const selBtn = () => `<button class="selbtn" data-act="selon">Sélectionner</button>`;
@@ -825,7 +1046,7 @@ function basculerSel(b) {
 // Appui long : contextmenu (Android, ordinateur) ou minuteur de 500 ms (iPhone, qui n'envoie pas contextmenu)
 let lp = null, lpFait = false, avaleJusqua = 0;
 const lpStop = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
-const carteListe = t => listKind() && t.closest && t.closest('.ds[data-act="open"],.ds[data-act="openf"]');
+const carteListe = t => listKind() && t.closest && t.closest('.elem[data-act="open"],.elem[data-act="openf"],.elem[data-act="openev"]');
 app.addEventListener("pointerdown", e => {
   lpStop(); lpFait = false;
   if (SEL || e.button > 0) return;
@@ -842,7 +1063,7 @@ app.addEventListener("contextmenu", e => {
   if (!SEL) { lpStop(); lpFait = true; entrerSel(b.dataset.id); }
 });
 // Le relâchement qui termine un appui long ne doit pas décocher l'élément qu'il vient de cocher
-app.addEventListener("click", e => { if (Date.now() < avaleJusqua && e.target.closest && e.target.closest(".ds")) { avaleJusqua = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+app.addEventListener("click", e => { if (Date.now() < avaleJusqua && e.target.closest && e.target.closest(".elem")) { avaleJusqua = 0; e.stopPropagation(); e.preventDefault(); } }, true);
 
 // Fenêtre de confirmation (une seule, avec le détail)
 function confirmer(titre, detail, ok) {
@@ -874,31 +1095,40 @@ async function supprimerSel() {
   const snap = { docs: {}, images: {} };
   let titre, detail;
   if (kind === "quiz") {
-    snap.docs.ds = S.ds.filter(d => ids.has(d.id));
-    snap.docs.quiz = S.quiz.filter(q => ids.has(q.dsId));
-    snap.docs.scores = S.scores.filter(s => ids.has(s.dsId));
-    const nq = snap.docs.quiz.length;
-    titre = `Supprimer ${n} DS${nq ? etLeurs(n, nq, "question", true) : ""} ?`;
-    detail = `${extrait(snap.docs.ds)}. Les notes et le suivi de répétition espacée de ${n > 1 ? "ces DS" : "ce DS"} sont supprimés aussi.`;
-  } else {
+    snap.docs.quiz = S.quiz.filter(d => ids.has(d.id));
+    snap.docs.questions = S.questions.filter(q => ids.has(q.quizId));
+    snap.docs.scores = S.scores.filter(s => ids.has(s.quizId));
+    const nq = snap.docs.questions.length;
+    titre = `Supprimer ${n} quiz${nq ? etLeurs(n, nq, "question", true) : ""} ?`;
+    detail = `${extrait(snap.docs.quiz)}. Les notes et le suivi de répétition espacée de ${n > 1 ? "ces quiz" : "ce quiz"} sont supprimés aussi ; les DS du calendrier restent.`;
+  } else if (kind === "fiches") {
     snap.docs.fiches = S.fiches.filter(f => ids.has(f.id));
     const autres = new Set(S.fiches.filter(f => !ids.has(f.id)).flatMap(refsOf));
     const refs = [...new Set(snap.docs.fiches.flatMap(refsOf))].filter(r => !autres.has(r));
     titre = `Supprimer ${n} ${pl(n, "fiche")}${refs.length ? etLeurs(n, refs.length, "image", false) : ""} ?`;
     detail = extrait(snap.docs.fiches) + ".";
     snap.refs = refs;
+  } else {
+    snap.docs.evenements = S.evenements.filter(e => ids.has(e.id));
+    titre = `Supprimer ${n} DS du calendrier ?`;
+    detail = `${extrait(snap.docs.evenements)}. Les quiz et les fiches reliés restent.`;
   }
   if (!(await confirmer(titre, detail, "Supprimer"))) return;
   for (const r of snap.refs || []) { const d = await imageData(r); if (d) snap.images[r] = d; }
-  for (const col of ["quiz", "scores", "ds", "fiches"]) { const l = snap.docs[col]; if (l && l.length) await write(() => store.delMany(col, l.map(x => x.id))); }
+  // Quiz ou fiches supprimés : retirés des liens des DS (les DS touchés sont gardés tels quels pour « Annuler »)
+  let purge = [];
+  if (kind !== "cal") { purge = patchesPurge([...ids]); const touches = new Set(purge.map(p => p[0])); snap.docs.evenements = S.evenements.filter(e => touches.has(e.id)); }
+  for (const col of ["questions", "scores", "quiz", "fiches"]) { const l = snap.docs[col]; if (l && l.length) await write(() => store.delMany(col, l.map(x => x.id))); }
+  if (kind === "cal") await write(() => store.delMany("evenements", [...ids]));
+  else if (purge.length) await write(() => store.updateMany("evenements", purge));
   for (const r of snap.refs || []) { try { await IMG.del(r); } catch (e) {} imgCache.delete(r); }
   SEL = null; render();
   annulable(`${n} ${pl(n, "élément")} ${pl(n, "supprimé")}`, () => restaurer(snap));
 }
-// Remet tout à l'identique : mêmes identifiants, mêmes valeurs (compteurs, boîtes, notes, images)
+// Remet tout à l'identique : mêmes identifiants, mêmes valeurs (compteurs, boîtes, notes, images, liens)
 async function restaurer(snap) {
   for (const [r, d] of Object.entries(snap.images)) { try { await IMG.put(r, d); imgCache.set(r, d); } catch (e) {} }
-  for (const col of ["ds", "fiches", "quiz", "scores"]) { const l = snap.docs[col]; if (l && l.length) await write(() => store.setMany(col, l.map(({ id, ...v }) => [id, v]))); }
+  for (const col of ["quiz", "fiches", "questions", "scores", "evenements"]) { const l = snap.docs[col]; if (l && l.length) await write(() => store.setMany(col, l.map(({ id, ...v }) => [id, v]))); }
   render(); toast("Suppression annulée");
 }
 
@@ -932,11 +1162,9 @@ function fichesVisible() {
 }
 function fichesList() {
   return fichesVisible().map(f => {
-    const d = f.date ? new Date(f.date + "T00:00:00") : null, ok = d && !isNaN(d);
-    const badge = `<div class="days ${f.revisee ? "done" : ""}">${ok ? d.getDate() : "–"}<small>${ok ? esc(d.toLocaleDateString("fr-FR", { month: "short" })) : "date"}</small></div>`;
     const sub = [f.matiere, f.chapitre].filter(Boolean).map(esc).join(" · ");
-    return `<button class="ds${SEL ? " selm" : ""}" data-act="openf" data-id="${esc(f.id)}"${selAttr(f.id)}>
-      ${selBox(f.id)}${badge}
+    return `<button class="elem${SEL ? " selm" : ""}" data-act="openf" data-id="${esc(f.id)}"${selAttr(f.id)}>
+      ${selBox(f.id)}${badgeDate(f.date, f.revisee)}
       <div class="t"><b>${esc(f.titre || "Sans titre")}</b><span>${sub || "&nbsp;"}</span></div>
       <span class="tag ${f.revisee ? "good" : "todo"}">${f.revisee ? "Révisée" : "À revoir"}</span>
     </button>`;
@@ -952,23 +1180,45 @@ function vFiches() {
     <button class="block" data-act="transfer">Importer une fiche · Sauvegarder</button>
   </div>`;
 }
+
+/* ----- DS reliés, sur les pages d'un quiz et d'une fiche ----- */
+// « Prochain DS : CEJM, le 15/12 à 8 h »
+function prochainLigne(kind, x) {
+  const e = prochainEv(kind, x); if (!e) return "";
+  return `<button class="notice prochain" data-act="openev" data-id="${esc(e.id)}">Prochain ${esc(e.type || "DS")} : <b>${esc(e.matiere || e.titre)}</b>, le ${esc(fmtJM(e.date))}${e.heure ? ` à ${esc(fmtH(e.heure))}` : ""}${daysLeft(e.date) > 0 ? ` · J-${daysLeft(e.date)}` : " · aujourd'hui"}</button>`;
+}
+const tagOrigine = o => `<span class="tag ${o === "manuel" ? "man" : ""}">${o}</span>`;
+function blocDsRelies(kind, x) {
+  const tous = evsDe(kind, x), evs = [...tous.filter(e => !evPasse(e)), ...tous.filter(evPasse).reverse()]; // à venir d'abord
+  return `<div class="card">
+    <h2 style="margin-bottom:4px">DS reliés</h2>
+    ${evs.map(e => `<div class="lien">
+      <button class="hit lt" data-act="openev" data-id="${esc(e.id)}"><span>${esc(e.titre)}${evPasse(e) ? ' <span class="muted">(passé)</span>' : ""}</span><small>${esc(e.type || "DS")} · ${esc(fmtDate(e.date))}${e.heure ? " à " + esc(fmtH(e.heure)) : ""} · ${tagOrigine(origine(e, kind, x))}</small></button>
+      <button class="ghost" data-act="unlinkev" data-ev="${esc(e.id)}" data-kind="${kind}" data-id="${esc(x.id)}">Retirer</button></div>`).join("")
+      || `<p class="muted" style="margin:0 0 8px">Aucun DS relié.</p>`}
+    <button class="block" style="margin-top:8px" data-act="lierev" data-kind="${kind}" data-id="${esc(x.id)}">Relier à un DS</button>
+  </div>`;
+}
+
 function vFiche() {
   const f = S.fiches.find(x => x.id === view.id);
   if (!f) return `${header("Fiche introuvable", true)}<div class="empty"><p>Cette fiche a été supprimée.</p></div>`;
   const sub = [f.chapitre, f.date ? fmtDate(f.date) : ""].filter(Boolean).map(esc).join(" · ");
   const body = (f.blocs || []).map(bloc).join("");
-  const dsLies = S.ds.filter(d => lies(f, d) && qOf(d.id).length);
-  const train = !dsLies.length ? "" : dsLies.length === 1 || !view.showLies
+  const quizLies = S.quiz.filter(d => lies(f, d) && qOf(d.id).length);
+  const train = !quizLies.length ? "" : quizLies.length === 1 || !view.showLies
     ? `<button class="primary block" data-act="train">S'entraîner sur ce chapitre</button>`
-    : `<div class="card stack" style="gap:8px"><div class="eyebrow">S'entraîner sur ce chapitre</div>${dsLies.map(d => `<button class="block" data-act="trainds" data-id="${esc(d.id)}">${esc(d.titre)} · ${qOf(d.id).length} q.</button>`).join("")}</div>`;
+    : `<div class="card stack" style="gap:8px"><div class="eyebrow">S'entraîner sur ce chapitre</div>${quizLies.map(d => `<button class="block" data-act="trainquiz" data-id="${esc(d.id)}">${esc(d.titre)} · ${qOf(d.id).length} q.</button>`).join("")}</div>`;
   return `${header(esc(f.titre || "Sans titre"), true)}
   <div class="stack">
     <div><div class="eyebrow">${esc(f.matiere || "Matière")}</div>${sub ? `<div class="muted">${sub}</div>` : ""}</div>
+    ${prochainLigne("fiches", f)}
     <div class="row"><span class="tag ${f.revisee ? "good" : "todo"}">${f.revisee ? "✓ Révisée" : "À revoir"}</span></div>
     <article class="card fiche">${body || `<p class="muted">Cette fiche est vide.</p>`}</article>
     ${train}
-    ${f.revisee ? `<button class="block" data-act="revise">À revoir</button>` : `<button class="${dsLies.length ? "" : "primary "}block" data-act="revise">Marquer comme révisée</button>`}
-    <div class="row"><button class="ghost" data-act="sharef">Partager la fiche (.revids)</button></div>
+    ${f.revisee ? `<button class="block" data-act="revise">À revoir</button>` : `<button class="${quizLies.length ? "" : "primary "}block" data-act="revise">Marquer comme révisée</button>`}
+    ${blocDsRelies("fiches", f)}
+    <div class="row"><button class="ghost" data-act="editf">Modifier la fiche</button><button class="ghost" data-act="sharef">Partager la fiche (.revids)</button></div>
     <button class="danger block" data-act="delf">Supprimer la fiche</button>
   </div>`;
 }
@@ -985,15 +1235,54 @@ function zoomer(ref) {
   z.addEventListener("click", () => z.remove()); document.body.appendChild(z);
 }
 
-function vDs() {
-  const d = S.ds.find(x => x.id === view.id);
-  if (!d) return `${header("DS introuvable", true)}<div class="empty"><p>Ce DS a été supprimé.</p></div>`;
+/* ----- champs Matière + Chapitre des formulaires : propositions des valeurs existantes (saisie libre possible) ----- */
+function champsMatChap(x, aideChap) {
+  const opts = l => l.map(v => `<option value="${esc(v)}"></option>`).join("");
+  return `<div><label for="f-matiere">Matière</label><input type="text" id="f-matiere" list="dl-mat" autocomplete="off" placeholder="ex. Réseau, Maths, CEJM…" value="${esc(x.matiere || "")}"><datalist id="dl-mat">${opts(toutesMatieres())}</datalist></div>
+    <div><label for="f-chapitre">Chapitre <span class="muted" style="font-weight:400">(${aideChap})</span></label><input type="text" id="f-chapitre" list="dl-chap" autocomplete="off" placeholder="ex. Équipements d'interconnexion" value="${esc(x.chapitre || "")}"><datalist id="dl-chap">${opts(chapitresDe(x.matiere || ""))}</datalist>
+    <p class="muted" id="chap-aide" style="font-size:.82rem;margin:6px 0 0"></p></div>`;
+}
+// La liste des chapitres suit la matière tapée ; un chapitre proche d'un existant (même texte sans accents ni casse) est signalé
+function brancherMatChap() {
+  const m = document.getElementById("f-matiere"), c = document.getElementById("f-chapitre"), dl = document.getElementById("dl-chap"), aide = document.getElementById("chap-aide");
+  if (!m || !c) return;
+  const maj = () => {
+    const l = chapitresDe(m.value);
+    dl.innerHTML = l.map(v => `<option value="${esc(v)}"></option>`).join("");
+    const v = c.value.trim(), proche = v && l.find(x => norm(x) === norm(v) && x !== v);
+    aide.textContent = proche ? `Déjà écrit « ${proche} » : c'est le même chapitre (accents et majuscules ignorés).` : l.length ? `${l.length} ${pl(l.length, "chapitre")} déjà ${pl(l.length, "utilisé")} pour cette matière : appuie sur le champ pour les voir.` : "";
+  };
+  m.addEventListener("input", maj); c.addEventListener("input", maj); maj();
+}
+
+function vFicheForm() {
+  const f = S.fiches.find(x => x.id === view.id) || {};
+  return `${header("Modifier la fiche", true)}
+  <form class="stack" id="ff">
+    <div><label for="f-titre">Titre</label><input type="text" id="f-titre" required value="${esc(f.titre || "")}"></div>
+    ${champsMatChap(f, "facultatif, relie la fiche aux DS et aux quiz du même chapitre")}
+    <div><label for="f-date">Date <span class="muted" style="font-weight:400">(facultative, pour l'ordre de la liste)</span></label><input type="date" id="f-date" value="${esc(f.date || "")}"></div>
+    <button class="primary block" type="submit">Enregistrer</button>
+  </form>`;
+}
+after.ficheForm = () => {
+  brancherMatChap();
+  const f = document.getElementById("ff");
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const titre = f.querySelector("#f-titre").value.trim(); if (!titre) { toast("Donne un titre à ta fiche."); return; }
+    const id = view.id;
+    await write(() => store.update("fiches", id, { titre, matiere: f.querySelector("#f-matiere").value.trim(), chapitre: f.querySelector("#f-chapitre").value.trim(), date: f.querySelector("#f-date").value }));
+    go({ name: "fiche", id });
+  });
+};
+
+function vQuizPage() {
+  const d = S.quiz.find(x => x.id === view.id);
+  if (!d) return `${header("Quiz introuvable", true)}<div class="empty"><p>Ce quiz a été supprimé.</p></div>`;
   const qs = qOf(d.id), sc = scoresOf(d.id), m = mastery(qs);
   const errs = qs.filter(q => q.dernier === false).length;
   const last = sc.slice(-6);
-  const n = daysLeft(d.date);
-  const h = d.heure ? ` à ${fmtHeure(d.heure)}` : "";
-  const when = n === null ? "Date à définir" : n < 0 ? `Passé (${quand(d)})` : n === 0 ? `Aujourd'hui${h} !` : `${quand(d)} · J-${n}`;
   const items = qs.map(q => `<div class="qitem">
       <span class="dot ${q.dernier === true ? "ok" : q.dernier === false ? "ko" : ""}" title="${q.dernier === true ? "Réussie la dernière fois" : q.dernier === false ? "Ratée la dernière fois" : "Jamais vue"}"></span>
       <div class="q"><p>${esc(q.question)}</p><div class="row"><span class="tag">${TYPES[q.type] || q.type}</span>${q.auteur === "claude" ? `<span class="tag claude">Claude</span>` : `<span class="tag">Toi</span>`}${q.vu ? `<span class="tag">${q.ok || 0}/${q.vu} réussies</span>` : ""}</div></div>
@@ -1002,7 +1291,8 @@ function vDs() {
   const fl = S.fiches.filter(f => lies(f, d));
   return `${header(esc(d.titre || "Sans titre"), true)}
   <div class="stack">
-    <div><div class="eyebrow">${esc([d.matiere || "Matière", d.chapitre].filter(Boolean).join(" · "))}</div><div class="muted">${esc(when)}</div></div>
+    <div><div class="eyebrow">${esc([d.matiere || "Matière", d.chapitre].filter(Boolean).join(" · "))}</div>${d.date ? `<div class="muted">${esc(fmtDate(d.date))}</div>` : ""}</div>
+    ${prochainLigne("quiz", d)}
     <div class="stats">
       <div class="stat"><b>${qs.length}</b><span>questions</span></div>
       <div class="stat"><b>${m}%</b><span>maîtrisé</span></div>
@@ -1011,58 +1301,225 @@ function vDs() {
     ${last.length > 1 || last.some(s => s.examen) ? `<div><div class="eyebrow" style="margin-bottom:6px">Tes dernières notes</div><div class="grades">${last.map(s => `<span class="grade${s.examen ? " exam" : ""}" title="${s.examen ? "Examen" : "Entraînement"}">${fmtNote(s.note)}${s.examen ? " ⏱" : ""}</span>`).join("")}</div>${last.some(s => s.examen) ? `<p class="muted" style="margin:6px 0 0;font-size:.8rem">⏱ = mode examen</p>` : ""}</div>` : ""}
     <button class="primary block" data-act="play" ${qs.length ? "" : "disabled"}>Lancer le quiz (${qs.length})</button>
     ${errs ? `<button class="block" data-act="playerr">Revoir mes ${errs} erreur${errs > 1 ? "s" : ""}</button>` : ""}
-    ${qs.some(q => q.type !== "carte") ? `<button class="block" data-act="examds">Mode examen</button>` : ""}
+    ${qs.some(q => q.type !== "carte") ? `<button class="block" data-act="examquiz">Mode examen</button>` : ""}
     ${fl.map(f => `<button class="block" data-act="voirfiche" data-id="${esc(f.id)}">Voir la fiche${fl.length > 1 ? " : " + esc(f.titre) : ""}</button>`).join("")}
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:4px"><h2>Questions</h2></div>
       ${items || `<p class="muted">Pas encore de question. Ajoute-en une, colle-en plusieurs d'un coup, ou envoie ton cours à Claude.</p>`}
     </div>
     <div class="row"><button style="flex:1" data-act="addq">+ Question</button><button style="flex:1" data-act="import">Coller plusieurs</button></div>
-    <div class="row"><button class="ghost" data-act="editds">Modifier le DS</button><button class="ghost" data-act="sharedds">Partager ce DS (.revids)</button></div>
+    ${blocDsRelies("quiz", d)}
+    <div class="row"><button class="ghost" data-act="editquiz">Modifier le quiz</button><button class="ghost" data-act="sharequiz">Partager ce quiz (.revids)</button></div>
   </div>`;
 }
 
-function vDsForm() {
-  const d = view.id ? S.ds.find(x => x.id === view.id) || {} : {};
-  return `${header(view.id ? "Modifier le DS" : "Nouveau DS", true)}
-  <form class="stack" id="dsf">
-    <div><label for="f-titre">Titre</label><input type="text" id="f-titre" required placeholder="ex. DS n°3 – Comptabilité" value="${esc(d.titre || "")}"></div>
-    <div><label for="f-matiere">Matière</label><input type="text" id="f-matiere" placeholder="ex. Gestion, Maths, CGE…" value="${esc(d.matiere || "")}"></div>
-    <div><label for="f-chapitre">Chapitre <span class="muted" style="font-weight:400">(facultatif, relie le DS à la fiche du même chapitre)</span></label><input type="text" id="f-chapitre" placeholder="ex. Équipements d'interconnexion" value="${esc(d.chapitre || "")}"></div>
-    <div class="row" style="flex-wrap:nowrap">
-      <div style="flex:3;min-width:0"><label for="f-date">Date du DS</label><input type="date" id="f-date" value="${esc(d.date || "")}"></div>
-      <div style="flex:2;min-width:0"><label for="f-heure">Heure</label><input type="time" id="f-heure" value="${esc(d.heure || "")}"></div>
-    </div>
-    <button class="primary block" type="submit">${view.id ? "Enregistrer" : "Créer le DS"}</button>
-    ${view.id ? `<button type="button" class="danger block" id="delds">Supprimer ce DS et ses questions</button>` : ""}
+function vQuizForm() {
+  const d = view.id ? S.quiz.find(x => x.id === view.id) || {} : {};
+  return `${header(view.id ? "Modifier le quiz" : "Nouveau quiz", true)}
+  <form class="stack" id="quizf">
+    <div><label for="f-titre">Titre</label><input type="text" id="f-titre" required placeholder="ex. Comptabilité – Bilan" value="${esc(d.titre || "")}"></div>
+    ${champsMatChap(d, "facultatif, relie le quiz aux DS et à la fiche du même chapitre")}
+    <div><label for="f-date">Date <span class="muted" style="font-weight:400">(facultative, sert seulement à l'ordre de la liste)</span></label><input type="date" id="f-date" value="${esc(d.date || "")}"></div>
+    <p class="notice" style="margin:0">Les dates de DS se gèrent dans l'onglet <b>Calendrier</b>.</p>
+    <button class="primary block" type="submit">${view.id ? "Enregistrer" : "Créer le quiz"}</button>
+    ${view.id ? `<button type="button" class="danger block" id="delquiz">Supprimer ce quiz et ses questions</button>` : ""}
   </form>`;
 }
-after.dsForm = () => {
-  const f = document.getElementById("dsf");
+after.quizForm = () => {
+  brancherMatChap();
+  const f = document.getElementById("quizf");
   f.addEventListener("submit", async e => {
     e.preventDefault();
     const titre = f.querySelector("#f-titre").value.trim();
-    if (!titre) { toast("Donne un titre à ton DS."); return; }
-    const v = { titre, matiere: f.querySelector("#f-matiere").value.trim(), chapitre: f.querySelector("#f-chapitre").value.trim(), date: f.querySelector("#f-date").value, heure: f.querySelector("#f-heure").value };
-    if (view.id) { const id = view.id; await write(() => store.update("ds", id, v)); go({ name: "ds", id }); }
-    else { const id = uid(); await write(() => store.set("ds", id, { ...v, createdAt: new Date().toISOString() })); go({ name: "ds", id }); }
+    if (!titre) { toast("Donne un titre à ton quiz."); return; }
+    const v = { titre, matiere: f.querySelector("#f-matiere").value.trim(), chapitre: f.querySelector("#f-chapitre").value.trim(), date: f.querySelector("#f-date").value };
+    if (view.id) { const id = view.id; await write(() => store.update("quiz", id, v)); go({ name: "quizPage", id }); }
+    else { const id = uid(); await write(() => store.set("quiz", id, { ...v, createdAt: new Date().toISOString() })); go({ name: "quizPage", id }); }
   });
-  const del = document.getElementById("delds");
+  const del = document.getElementById("delquiz");
   if (del) del.addEventListener("click", async () => {
     if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Appuie encore pour confirmer"; return; }
     const id = view.id;
-    for (const q of qOf(id)) await write(() => store.del("quiz", q.id));
-    for (const s of scoresOf(id)) await write(() => store.del("scores", s.id));
-    await write(() => store.del("ds", id));
-    toast("DS supprimé"); go({ name: "home" });
+    const qs = qOf(id).map(q => q.id), sc = scoresOf(id).map(s => s.id);
+    if (qs.length) await write(() => store.delMany("questions", qs));
+    if (sc.length) await write(() => store.delMany("scores", sc));
+    await write(() => store.del("quiz", id));
+    await purgerLiens([id]);
+    toast("Quiz supprimé"); go({ name: "home" });
   });
 };
+
+/* ----- calendrier : vue mois + « À venir » + « Passés » ----- */
+const COULEURS = ["#2944C7", "#D2352B", "#1F8A5B", "#C77A00", "#8E44AD", "#0E8A9A", "#B8336A", "#6B7A1F"];
+// Couleur par matière, la même partout : rang de la matière dans la liste triée (8 matières sans doublon de couleur)
+const couleur = m => { const k = norm(m); if (!k) return "var(--muted)"; const i = toutesMatieres().map(norm).indexOf(k); return COULEURS[(i < 0 ? 0 : i) % COULEURS.length]; };
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+let calMois = null, calJour = null, calPasses = false;
+function evCarte(e) {
+  const sub = [e.type && e.type !== "DS" ? e.type : "", e.matiere, e.chapitre].filter(Boolean).map(esc).join(" · ");
+  const nb = reliesA(e, "quiz").length + reliesA(e, "fiches").length;
+  return `<button class="elem ${evPasse(e) ? "past" : ""}${SEL ? " selm" : ""}" data-act="openev" data-id="${esc(e.id)}"${selAttr(e.id)}>
+    ${selBox(e.id)}${badgeEv(e)}
+    <div class="t"><b>${esc(e.titre || "DS")}</b><span>${e.heure ? `<b style="display:inline;font-family:var(--body);font-size:inherit;color:var(--ink)">${esc(fmtH(e.heure))}</b> · ` : ""}${esc(fmtDate(e.date))}${sub ? " · " + sub : ""}</span></div>
+    <span class="pastille" style="background:${couleur(e.matiere)}" title="${esc(e.matiere || "")}">${nb || ""}</span>
+  </button>`;
+}
+function vCal() {
+  const auj = ymd(new Date()), mois = calMois || auj.slice(0, 7);
+  const [Y, M] = mois.split("-").map(Number);
+  const nbj = new Date(Y, M, 0).getDate(), decal = (new Date(Y, M - 1, 1).getDay() + 6) % 7;
+  const parJour = {};
+  for (const e of evTries()) if ((e.date || "").startsWith(mois)) (parJour[e.date] = parJour[e.date] || []).push(e);
+  let cases = "";
+  for (let i = 0; i < decal; i++) cases += `<span></span>`;
+  for (let j = 1; j <= nbj; j++) {
+    const date = `${mois}-${String(j).padStart(2, "0")}`, evs = parJour[date] || [];
+    const pts = [...new Set(evs.map(e => couleur(e.matiere)))].slice(0, 4).map(c => `<i style="background:${c}"></i>`).join("");
+    cases += `<button class="cj${date === auj ? " auj" : ""}${date === calJour ? " choisi" : ""}${evs.length ? " plein" : ""}" data-act="calday" data-date="${date}" aria-label="${j} ${MOIS[M - 1]}${evs.length ? ` : ${evs.length} ${pl(evs.length, "DS")}` : ""}"><span>${j}</span><span class="pts">${pts}</span></button>`;
+  }
+  const jour = calJour && calJour.startsWith(mois) ? calJour : null;
+  const duJour = jour ? `<div class="card stack" style="gap:6px"><div class="eyebrow">${esc(fmtDate(jour))}</div>
+      ${(parJour[jour] || []).map(e => `<button class="hit" data-act="openev" data-id="${esc(e.id)}"><span><i class="pt" style="background:${couleur(e.matiere)}"></i>${esc(e.titre)}</span><small>${esc([e.heure ? fmtH(e.heure) : "", e.type || "DS", e.matiere].filter(Boolean).join(" · "))}</small></button>`).join("") || `<p class="muted" style="margin:0">Aucun DS ce jour-là.</p>`}
+      <button class="block" data-act="newev" data-date="${jour}">+ DS le ${esc(fmtJM(jour))}</button></div>` : "";
+  const tous = evTries(), avenir = tous.filter(e => !evPasse(e)), passes = tous.filter(evPasse).reverse();
+  const legende = toutesMatieres().filter(m => S.evenements.some(e => norm(e.matiere) === norm(m))).map(m => `<span class="leg"><i class="pt" style="background:${couleur(m)}"></i>${esc(m)}</span>`).join("");
+  return `${header('<span class="hl">Calendrier</span>', false, S.evenements.length && !SEL ? selBtn() : "")}
+  <div class="stack">
+    <div class="card cal">
+      <div class="row" style="flex-wrap:nowrap;justify-content:space-between"><button class="icon" data-act="calmois" data-d="-1" aria-label="Mois précédent">‹</button><h2 style="text-transform:capitalize">${MOIS[M - 1]} ${Y}</h2><button class="icon" data-act="calmois" data-d="1" aria-label="Mois suivant">›</button></div>
+      <div class="grille">${["L", "M", "M", "J", "V", "S", "D"].map(l => `<span class="jl">${l}</span>`).join("")}${cases}</div>
+      ${mois !== auj.slice(0, 7) ? `<button class="ghost block" data-act="calmois" data-d="0">Revenir à aujourd'hui</button>` : ""}
+      ${legende ? `<div class="legende">${legende}</div>` : ""}
+    </div>
+    ${duJour}
+    <button class="primary block" data-act="newev">+ DS</button>
+    <h2>À venir</h2>
+    ${avenir.map(evCarte).join("") || `<div class="empty"><p class="muted" style="margin:0">Aucun DS à venir. Ajoute-les avec « + DS » : les quiz et fiches de la même matière s'y relient tout seuls.</p></div>`}
+    ${passes.length ? `<details class="passes"${calPasses || SEL ? " open" : ""}><summary>Passés (${passes.length})</summary><div class="stack" style="margin-top:12px">${passes.map(evCarte).join("")}</div></details>` : ""}
+    ${S.evenements.length ? `<button class="ghost block" data-act="sharecal">Partager le calendrier (.revids)</button>` : ""}
+  </div>`;
+}
+after.cal = () => { const d = app.querySelector("details.passes"); if (d) d.addEventListener("toggle", () => { if (!SEL) calPasses = d.open; }); };
+
+/* ----- page d'un DS ----- */
+function vEv() {
+  const e = evOf(view.id);
+  if (!e) return `${header("DS introuvable", true)}<div class="empty"><p>Ce DS a été supprimé.</p></div>`;
+  const n = daysLeft(e.date), h = e.heure ? ` à ${fmtH(e.heure)}` : "";
+  const when = evPasse(e) ? `Passé (${fmtDate(e.date)}${h})` : n <= 0 ? `Aujourd'hui${h}` : `${fmtDate(e.date)}${h} · J-${n}`;
+  const rq = reliesA(e, "quiz"), rf = reliesA(e, "fiches"), nq = questionsDuDs(e).length;
+  const ligne = (kind, r) => {
+    const x = r.x, sub = [x.matiere, x.chapitre].filter(Boolean).map(esc).join(" · "), k = kind === "quiz" ? qOf(x.id).length : 0;
+    return `<div class="lien"><div class="lt"><b>${esc(x.titre || "Sans titre")}</b><small>${sub ? sub + " · " : ""}${kind === "quiz" ? `${k} q. · ` : ""}${tagOrigine(r.o)}</small></div>
+      ${kind === "quiz" ? `<button data-act="playquiz" data-id="${esc(x.id)}" ${k ? "" : "disabled"}>Lancer</button>` : `<button data-act="voirfiche" data-id="${esc(x.id)}">Ouvrir</button>`}
+      <button class="ghost" data-act="unlink" data-kind="${kind}" data-id="${esc(x.id)}" aria-label="Retirer le lien">Retirer</button></div>`;
+  };
+  return `${header(esc(e.titre || "DS"), true)}
+  <div class="stack">
+    <div><div class="eyebrow"><i class="pt" style="background:${couleur(e.matiere)}"></i>${esc([e.type || "DS", e.matiere || "Matière", e.chapitre].filter(Boolean).join(" · "))}</div><div class="muted">${esc(when)}</div></div>
+    ${e.note ? `<div class="notice" style="white-space:pre-wrap;color:var(--ink)">${esc(e.note)}</div>` : ""}
+    ${!rq.length && !rf.length ? `<div class="empty stack"><p class="muted" style="margin:0">Aucun quiz ni fiche relié.</p><button class="primary block" data-act="lier">Relier un quiz / une fiche</button></div>` : `
+    ${nq ? `<button class="primary block" data-act="playev" data-id="${esc(e.id)}">Quiz mixte sur ${rq.length > 1 ? `les ${rq.length} quiz reliés` : "le quiz relié"} (${nq} q.)</button>` : ""}
+    ${rq.length ? `<div class="card"><h2 style="margin-bottom:4px">Quiz reliés</h2>${rq.map(r => ligne("quiz", r)).join("")}</div>` : ""}
+    ${rf.length ? `<div class="card"><h2 style="margin-bottom:4px">Fiches reliées</h2>${rf.map(r => ligne("fiches", r)).join("")}</div>` : ""}
+    <button class="block" data-act="lier">Relier un quiz / une fiche</button>`}
+    <p class="muted" style="margin:0;font-size:.82rem"><b>auto</b> : même matière${e.chapitre ? " et même chapitre" : " (ce DS n'a pas de chapitre)"} · <b>manuel</b> : relié à la main.</p>
+    <div class="row"><button class="ghost" data-act="editev">Modifier le DS</button></div>
+  </div>`;
+}
+
+/* ----- formulaire d'un DS ----- */
+const TYPES_EV = ["DS", "Oral", "Rendu", "Examen blanc", "Partiel"];
+function vEvForm() {
+  const e = view.id ? evOf(view.id) || {} : { date: view.date || "" };
+  return `${header(view.id ? "Modifier le DS" : "Nouveau DS", true)}
+  <form class="stack" id="evf">
+    <div><label for="f-titre">Titre</label><input type="text" id="f-titre" placeholder="ex. DS CEJM n°2 (sinon : type + matière)" value="${esc(e.titre || "")}"></div>
+    <div><label for="f-type">Type</label><input type="text" id="f-type" list="dl-type" autocomplete="off" value="${esc(e.type || "DS")}"><datalist id="dl-type">${TYPES_EV.map(t => `<option value="${t}"></option>`).join("")}</datalist></div>
+    ${champsMatChap(e, "facultatif ; vide = tous les quiz et fiches de la matière")}
+    <div class="row" style="flex-wrap:nowrap">
+      <div style="flex:3;min-width:0"><label for="f-date">Date</label><input type="date" id="f-date" required value="${esc(e.date || "")}"></div>
+      <div style="flex:2;min-width:0"><label for="f-heure">Heure</label><input type="time" id="f-heure" value="${esc(e.heure || "")}"></div>
+    </div>
+    <div><label for="f-note">Note <span class="muted" style="font-weight:400">(facultative : salle, consignes, coefficient…)</span></label><textarea id="f-note" style="min-height:70px">${esc(e.note || "")}</textarea></div>
+    <button class="primary block" type="submit">${view.id ? "Enregistrer" : "Ajouter au calendrier"}</button>
+    ${view.id ? `<button type="button" class="danger block" id="delev">Supprimer ce DS</button>` : ""}
+  </form>`;
+}
+after.evForm = () => {
+  brancherMatChap();
+  const f = document.getElementById("evf");
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const g = s => f.querySelector(s).value.trim();
+    const date = g("#f-date"); if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast("Choisis la date du DS."); return; }
+    const type = g("#f-type") || "DS", matiere = g("#f-matiere");
+    const v = { titre: g("#f-titre") || [type, matiere].filter(Boolean).join(" "), type, matiere, chapitre: g("#f-chapitre"), date, heure: g("#f-heure"), note: f.querySelector("#f-note").value.trim() };
+    if (view.id) { const id = view.id; await write(() => store.update("evenements", id, v)); go({ name: "ev", id }); }
+    else { const id = uid(); await write(() => store.set("evenements", id, { ...v, liensQuiz: [], liensFiches: [], exclus: [], createdAt: new Date().toISOString() })); calMois = date.slice(0, 7); go({ name: "ev", id }); }
+  });
+  const del = document.getElementById("delev");
+  if (del) del.addEventListener("click", async () => {
+    const e = evOf(view.id); if (!e) return;
+    if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Appuie encore pour confirmer"; return; }
+    const { id, ...v } = e;
+    await write(() => store.del("evenements", id));
+    go({ name: "cal" });
+    annulable("DS supprimé", async () => { await write(() => store.set("evenements", id, v)); render(); toast("Suppression annulée"); });
+  });
+};
+
+/* ----- relier des quiz / fiches à un DS (liste à cocher) ----- */
+function lierListe() {
+  const e = evOf(view.id); if (!e) return "";
+  const m = mots(view.q || ""), mat = norm(e.matiere);
+  const garde = (x, texte) => !origine(e, view.onglet, x) && (view.toutes || !mat || norm(x.matiere) === mat) && (!m.length || trouve(texte, m));
+  const items = view.onglet === "quiz" ? S.quiz.filter(x => garde(x, texteQuiz(x))) : S.fiches.filter(x => garde(x, [x.titre, x.matiere, x.chapitre].join(" ")));
+  const coches = view.coches[view.onglet];
+  return items.sort((a, b) => (a.titre || "").localeCompare(b.titre || "", "fr")).map(x => `<button type="button" class="toggle coche" data-act="coche" data-id="${esc(x.id)}" aria-pressed="${coches.has(x.id)}"><span class="box">${coches.has(x.id) ? "✓" : ""}</span><span><b>${esc(x.titre || "Sans titre")}</b><br><span class="muted" style="font-size:.85rem">${esc([x.matiere, x.chapitre].filter(Boolean).join(" · ") || "Sans matière")}${view.onglet === "quiz" ? ` · ${qOf(x.id).length} q.` : ""}</span></span></button>`).join("")
+    || `<p class="muted" style="margin:0">${view.onglet === "quiz" ? "Aucun quiz" : "Aucune fiche"} à relier${!view.toutes && mat ? " dans cette matière (active « Toutes les matières »)" : ""}${m.length ? " pour cette recherche" : ""}.</p>`;
+}
+function vLier() {
+  const e = evOf(view.id); if (!e) return `${header("DS introuvable", true)}`;
+  view.onglet = view.onglet || "quiz"; view.coches = view.coches || { quiz: new Set(), fiches: new Set() };
+  const n = view.coches.quiz.size + view.coches.fiches.size;
+  const ong = (k, l) => `<button type="button" data-act="lieronglet" data-k="${k}" aria-pressed="${view.onglet === k}">${l}${view.coches[k].size ? ` (${view.coches[k].size})` : ""}</button>`;
+  return `${header("Relier au DS", true)}
+  <div class="stack">
+    <p class="muted" style="margin:0">${esc(e.titre)} · ${esc(e.matiere || "sans matière")}</p>
+    <div class="seg" style="grid-template-columns:1fr 1fr">${ong("quiz", "Quiz")}${ong("fiches", "Fiches")}</div>
+    <input type="search" class="search" id="l-q" value="${esc(view.q || "")}" placeholder="Rechercher" aria-label="Rechercher" autocomplete="off">
+    <button type="button" class="toggle" data-act="liertoutes" aria-pressed="${!!view.toutes}"><span class="box">${view.toutes ? "✓" : ""}</span><span><b>Toutes les matières</b></span></button>
+    <div class="card stack" id="l-res" style="gap:12px">${lierListe()}</div>
+    <div class="foot"><button class="primary block" data-act="lierok" ${n ? "" : "disabled"}>${n ? `Relier (${n})` : "Coche ce qu'il faut relier"}</button></div>
+  </div>`;
+}
+after.lier = () => {
+  const i = document.getElementById("l-q");
+  if (i) i.addEventListener("input", () => { view.q = i.value; document.getElementById("l-res").innerHTML = lierListe(); });
+};
+
+/* ----- relier un quiz / une fiche à un DS (depuis sa page) ----- */
+function vLierEv() {
+  const x = S[view.kind].find(y => y.id === view.id);
+  if (!x) return `${header("Introuvable", true)}`;
+  const libres = evTries().filter(e => !origine(e, view.kind, x)), avenir = libres.filter(e => !evPasse(e)), passes = libres.filter(evPasse).reverse();
+  const l = e => `<button class="elem" data-act="lierevok" data-ev="${esc(e.id)}">${badgeEv(e)}<div class="t"><b>${esc(e.titre)}</b><span>${esc([fmtDate(e.date) + (e.heure ? " à " + fmtH(e.heure) : ""), e.matiere].filter(Boolean).join(" · "))}</span></div><span class="pastille" style="background:${couleur(e.matiere)}"></span></button>`;
+  return `${header("Relier à un DS", true)}
+  <div class="stack">
+    <p class="muted" style="margin:0">${view.kind === "quiz" ? "Quiz" : "Fiche"} : <b style="color:var(--ink)">${esc(x.titre)}</b></p>
+    ${avenir.length ? `<div class="eyebrow">À venir</div>${avenir.map(l).join("")}` : ""}
+    ${passes.length ? `<div class="eyebrow">Passés</div>${passes.map(l).join("")}` : ""}
+    ${!libres.length ? `<div class="empty stack"><p class="muted" style="margin:0">${S.evenements.length ? "Déjà relié à tous les DS du calendrier." : "Aucun DS dans le calendrier."}</p><button class="block" data-act="newev">+ DS</button></div>` : ""}
+  </div>`;
+}
+
 
 /* ----- formulaire question ----- */
 let qDraft = null;
 function vQForm() {
   if (!qDraft) {
-    const q = view.qid ? S.quiz.find(x => x.id === view.qid) : null;
+    const q = view.qid ? S.questions.find(x => x.id === view.qid) : null;
     qDraft = q ? { type: q.type, question: q.question, choix: (q.choix || ["", ""]).slice(), bonne: q.bonne ?? 0, reponse: q.reponse ?? "", vf: q.type === "vf" ? q.reponse === true : true, explication: q.explication || "" }
                : { type: "qcm", question: "", choix: ["", "", ""], bonne: 0, reponse: "", vf: true, explication: "" };
   }
@@ -1107,24 +1564,24 @@ after.qForm = () => {
     readDraft();
     const d = qDraft, question = d.question.trim();
     if (!question) { toast("Écris la question."); return; }
-    const v = { dsId: view.dsId, type: d.type, question, explication: d.explication.trim() };
+    const v = { quizId: view.quizId, type: d.type, question, explication: d.explication.trim() };
     if (d.type === "qcm") {
       const choix = d.choix.map(c => c.trim());
       if (choix.filter(Boolean).length < 2 || !choix[d.bonne]) { toast("Il faut au moins 2 choix, dont la bonne réponse."); return; }
       const good = choix[d.bonne]; v.choix = choix.filter(Boolean); v.bonne = v.choix.indexOf(good);
     } else if (d.type === "vf") v.reponse = d.vf;
     else { if (!d.reponse.trim()) { toast("Écris la réponse attendue."); return; } v.reponse = d.reponse.trim(); }
-    if (view.qid) { const id = view.qid; await write(() => store.update("quiz", id, v)); }
-    else { const id = uid(); await write(() => store.set("quiz", id, { ...v, auteur: "moi", createdAt: new Date().toISOString() })); }
+    if (view.qid) { const id = view.qid; await write(() => store.update("questions", id, v)); }
+    else { const id = uid(); await write(() => store.set("questions", id, { ...v, auteur: "moi", createdAt: new Date().toISOString() })); }
     if (more) { toast("Question ajoutée"); qDraft = { type: d.type, question: "", choix: d.type === "qcm" ? ["", "", ""] : ["", ""], bonne: 0, reponse: "", vf: true, explication: "" }; render(); f.scrollIntoView && window.scrollTo(0, 0); }
-    else { qDraft = null; go({ name: "ds", id: view.dsId }); }
+    else { qDraft = null; go({ name: "quizPage", id: view.quizId }); }
   };
   f.addEventListener("submit", e => { e.preventDefault(); save(false); });
   const more = document.getElementById("addmore"); if (more) more.addEventListener("click", () => save(true));
   const del = document.getElementById("delq");
   if (del) del.addEventListener("click", async () => {
     if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Appuie encore pour confirmer"; return; }
-    const id = view.qid; await write(() => store.del("quiz", id)); qDraft = null; toast("Question supprimée"); go({ name: "ds", id: view.dsId });
+    const id = view.qid; await write(() => store.del("questions", id)); qDraft = null; toast("Question supprimée"); go({ name: "quizPage", id: view.quizId });
   });
 };
 
@@ -1188,22 +1645,22 @@ after.import = () => {
   btn.addEventListener("click", async () => {
     const { out } = parseBulk(ta.value); btn.disabled = true;
     const t0 = Date.now();
-    for (let i = 0; i < out.length; i++) { const id = uid(); const v = { ...out[i], dsId: view.dsId, auteur: "moi", createdAt: new Date(t0 + i).toISOString() }; await write(() => store.set("quiz", id, v)); }
-    toast(`${out.length} question${out.length > 1 ? "s" : ""} ajoutée${out.length > 1 ? "s" : ""}`); go({ name: "ds", id: view.dsId });
+    for (let i = 0; i < out.length; i++) { const id = uid(); const v = { ...out[i], quizId: view.quizId, auteur: "moi", createdAt: new Date(t0 + i).toISOString() }; await write(() => store.set("questions", id, v)); }
+    toast(`${out.length} question${out.length > 1 ? "s" : ""} ajoutée${out.length > 1 ? "s" : ""}`); go({ name: "quizPage", id: view.quizId });
   });
 };
 
-/* ----- quiz : DS, quiz mixte, mode examen ----- */
+/* ----- quiz : un quiz, quiz mixte (dont « réviser un DS »), mode examen ----- */
 let Q = null, tick = null;
-const SOURCES = { toutes: "Toutes les questions", due: "À revoir aujourd'hui", erreurs: "Mes erreurs" };
+const SOURCES = { toutes: "Toutes les questions", due: "À revoir aujourd'hui", erreurs: "Mes erreurs", ds: "Révision d'un DS" };
 const MKEY = "revids-mixte";
 let M = { matiere: "", source: "toutes", nombre: 20, examen: false };
 try { Object.assign(M, JSON.parse(localStorage.getItem(MKEY) || "{}")); } catch (e) {}
 const saveM = () => { try { localStorage.setItem(MKEY, JSON.stringify(M)); } catch (e) {} };
-const matiereQ = q => ((dsOf(q.dsId) || {}).matiere || "").trim();
-// Questions retenues pour une configuration : {dsId?, ids?, matiere, source, nombre, examen}
+const matiereQ = q => ((quizOf(q.quizId) || {}).matiere || "").trim();
+// Questions retenues pour une configuration : {quizId?, ids?, matiere, source, nombre, examen}
 function pool(cfg) {
-  let qs = cfg.ids ? S.quiz.filter(q => cfg.ids.includes(q.id)) : cfg.dsId ? qOf(cfg.dsId) : S.quiz.filter(q => dsOf(q.dsId) && (!cfg.matiere || matiereQ(q) === cfg.matiere));
+  let qs = cfg.ids ? S.questions.filter(q => cfg.ids.includes(q.id)) : cfg.quizId ? qOf(cfg.quizId) : S.questions.filter(q => quizOf(q.quizId) && (!cfg.matiere || matiereQ(q) === cfg.matiere));
   if (cfg.source === "due") qs = qs.filter(aRevoir);
   else if (cfg.source === "erreurs") qs = qs.filter(q => q.dernier === false);
   if (cfg.examen) qs = qs.filter(q => q.type !== "carte"); // cartes = auto-évaluation : exclues de la note
@@ -1220,13 +1677,13 @@ function launch(cfg) {
   const qs = choisir(cfg);
   if (!qs.length) { toast(cfg.examen ? "Aucune question notable (les cartes sont exclues en mode examen)." : "Aucune question ne correspond."); return; }
   const minutes = cfg.examen ? Math.max(1, +cfg.minutes || qs.length) : 0;
-  Q = { cfg, dsId: cfg.dsId || null, onlyErrors: cfg.source === "erreurs" || !!cfg.ids,
+  Q = { cfg, quizId: cfg.quizId || null, onlyErrors: cfg.source === "erreurs" || (!!cfg.ids && !cfg.evId),
     items: qs.map(q => ({ q, order: q.type === "qcm" ? shuffle(q.choix.map((_, i) => i)) : null })),
     i: 0, results: [], phase: "ask", picked: null, typed: "", flipped: false,
     exam: cfg.examen ? { minutes, fin: Date.now() + minutes * 60000 } : null };
   go({ name: "quiz" });
 }
-const startQuiz = (dsId, onlyErrors) => launch({ dsId, source: onlyErrors ? "erreurs" : "toutes" });
+const startQuiz = (quizId, onlyErrors) => launch({ quizId, source: onlyErrors ? "erreurs" : "toutes" });
 function check(item, ans) {
   const q = item.q;
   if (q.type === "qcm") return ans === q.bonne;
@@ -1269,12 +1726,12 @@ function vQuiz() {
       ${q.type === "courte" && !ok ? `<button class="ghost" data-override>J'avais bon (compter juste)</button>` : ""}
       <div class="foot"><button class="primary block" data-next>${Q.i + 1 < total ? "Question suivante" : "Voir ma note"}</button></div>`;
   }
-  const d = dsOf(q.dsId);
+  const d = quizOf(q.quizId);
   const counter = ex ? `<span class="chrono${Q.exam.fin - Date.now() < 60000 ? " low" : ""}" id="chrono" aria-label="Temps restant">${fmtChrono(Q.exam.fin - Date.now())}</span>`
     : `<span class="muted" style="font-variant-numeric:tabular-nums;font-weight:700">${Q.i + 1}/${total}</span>`;
   return `<header class="top"><button class="icon" data-act="quit" aria-label="${ex ? "Abandonner l'examen" : "Quitter le quiz"}">×</button><div class="progress"><i style="width:${(Q.i + (fb ? 1 : 0)) / total * 100}%"></i></div>${counter}</header>
   <div class="stack">
-    <div class="row"><span class="tag">${TYPES[q.type]}</span>${ex ? `<span class="tag todo">Examen · ${Q.i + 1}/${total}</span>` : ""}${Q.onlyErrors && !ex ? `<span class="tag">Erreurs</span>` : ""}${!Q.dsId && d ? `<span class="tag">${esc(d.titre)}</span>` : ""}</div>
+    <div class="row"><span class="tag">${TYPES[q.type]}</span>${ex ? `<span class="tag todo">Examen · ${Q.i + 1}/${total}</span>` : ""}${Q.onlyErrors && !ex ? `<span class="tag">Erreurs</span>` : ""}${!Q.quizId && d ? `<span class="tag">${esc(d.titre)}</span>` : ""}</div>
     <div class="question">${esc(q.question)}</div>
     ${body}${feedback}
     ${ex ? `<button class="ghost block" data-skip>Passer (comptera faux)</button>` : ""}
@@ -1283,7 +1740,7 @@ function vQuiz() {
 function answer(ans) {
   const it = Q.items[Q.i], ok = check(it, ans), q = it.q;
   Q.results.push({ id: q.id, ok, given: ans });
-  write(() => store.update("quiz", q.id, resultat(q, ok)));
+  write(() => store.update("questions", q.id, resultat(q, ok)));
   if (Q.exam) { suivante(); return; } // examen : pas de correction, pas de retour en arrière
   Q.phase = "feedback"; render();
 }
@@ -1296,9 +1753,9 @@ function finir() {
   // Examen : les questions non répondues comptent fausses
   for (const it of Q.items.slice(Q.results.length)) Q.results.push({ id: it.q.id, ok: false, sans: true });
   const ok = Q.results.filter(r => r.ok).length, total = Q.results.length, id = uid();
-  const sc = { dsId: Q.dsId, date: new Date().toISOString(), ok, total, note: note20(ok, total), erreurs: !!Q.onlyErrors };
+  const sc = { quizId: Q.quizId, date: new Date().toISOString(), ok, total, note: note20(ok, total), erreurs: !!Q.onlyErrors };
   if (Q.exam) { sc.examen = true; sc.minutes = Q.exam.minutes; }
-  if (!Q.dsId) { sc.matiere = Q.cfg.matiere || ""; sc.source = Q.cfg.ids ? "erreurs" : Q.cfg.source || "toutes"; }
+  if (!Q.quizId) { sc.matiere = Q.cfg.matiere || ""; sc.source = Q.cfg.evId ? "ds" : Q.cfg.ids ? "erreurs" : Q.cfg.source || "toutes"; if (Q.cfg.evId) sc.evId = Q.cfg.evId; }
   write(() => store.set("scores", id, sc));
   go({ name: "result" });
 }
@@ -1325,22 +1782,22 @@ function vResult() {
     <p class="muted" style="margin:0">${msg}</p>
     ${revue}
     ${wrong.length ? `<button class="primary block" data-act="playerr">Refaire mes ${wrong.length} erreur${wrong.length > 1 ? "s" : ""}</button>` : ""}
-    <button class="block" data-act="replay">${Q.exam ? "Refaire un examen" : Q.dsId ? "Refaire tout le quiz" : "Refaire un quiz mixte"}</button>
-    <button class="ghost block" data-act="todss">${Q.dsId ? "Retour au DS" : "Retour à l'accueil"}</button>
+    <button class="block" data-act="replay">${Q.exam ? "Refaire un examen" : Q.quizId ? "Refaire tout le quiz" : Q.cfg.evId ? "Refaire la révision" : "Refaire un quiz mixte"}</button>
+    <button class="ghost block" data-act="toquiz">${Q.quizId ? "Retour au quiz" : Q.cfg.evId ? "Retour au DS" : "Retour à l'accueil"}</button>
   </div>`;
 }
 
-/* ----- lancement : quiz mixte, ou mode examen d'un DS ----- */
+/* ----- lancement : quiz mixte, ou mode examen d'un quiz ----- */
 function vSetup() {
-  const c = view.cfg, isDs = !!c.dsId, d = isDs ? dsOf(c.dsId) : null;
+  const c = view.cfg, isQuiz = !!c.quizId, d = isQuiz ? quizOf(c.quizId) : null;
   const dispo = pool(c).length, nb = c.nombre ? Math.min(c.nombre, dispo) : dispo;
   if (c.examen && !c.minutesTouchees) c.minutes = Math.max(1, nb);
   const seg = (key, opts) => `<div class="seg" style="grid-template-columns:repeat(${opts.length},1fr)">${opts.map(([v, l]) => `<button type="button" data-set="${key}" data-val="${v}" aria-pressed="${String(c[key]) === String(v)}">${l}</button>`).join("")}</div>`;
-  const mats = matieres(S.ds.filter(x => qOf(x.id).length));
-  const hist = isDs ? [] : S.scores.filter(s => !s.dsId).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
-  return `${header(isDs ? "Mode examen" : "Quiz mixte", true)}
+  const mats = matieres(S.quiz.filter(x => qOf(x.id).length));
+  const hist = isQuiz ? [] : S.scores.filter(s => !s.quizId).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 6);
+  return `${header(isQuiz ? "Mode examen" : "Quiz mixte", true)}
   <div class="stack">
-    ${isDs ? `<div><div class="eyebrow">${esc(d.matiere || "Matière")}</div><b>${esc(d.titre)}</b></div>` : `
+    ${isQuiz ? `<div><div class="eyebrow">${esc(d.matiere || "Matière")}</div><b>${esc(d.titre)}</b></div>` : `
     <div><label for="f-mat">Matière</label><select id="f-mat"><option value="">Toutes les matières</option>${mats.map(m => `<option${m === c.matiere ? " selected" : ""}>${esc(m)}</option>`).join("")}</select></div>
     <div><label>Questions</label>${seg("source", [["toutes", "Toutes"], ["due", "À revoir auj."], ["erreurs", "Mes erreurs"]])}</div>
     <div><label>Nombre</label>${seg("nombre", [[10, "10"], [20, "20"], [30, "30"], [0, "Toutes"]])}</div>`}
@@ -1348,7 +1805,7 @@ function vSetup() {
       <button type="button" class="toggle" data-set="examen" aria-pressed="${!!c.examen}"><span class="box">${c.examen ? "✓" : ""}</span><span><b>Mode examen</b><br><span class="muted" style="font-weight:400;font-size:.88rem">Chrono, pas de correction avant la fin, cartes exclues de la note.</span></span></button>
       ${c.examen ? `<div><label for="f-min">Durée (minutes)</label><input type="number" id="f-min" min="1" max="300" inputmode="numeric" value="${c.minutes}"><p class="muted" style="font-size:.85rem;margin:6px 0 0">Par défaut : 1 minute par question.</p></div>` : ""}
     </div>
-    <p class="muted" style="margin:0">${nb ? `<b style="color:var(--ink)">${nb}</b> question${nb > 1 ? "s" : ""}${!isDs && c.nombre && dispo > nb ? ` sur ${dispo} disponibles` : ""}${c.examen ? ` · ${c.minutes} min` : ""}.` : "Aucune question ne correspond."}</p>
+    <p class="muted" style="margin:0">${nb ? `<b style="color:var(--ink)">${nb}</b> question${nb > 1 ? "s" : ""}${!isQuiz && c.nombre && dispo > nb ? ` sur ${dispo} disponibles` : ""}${c.examen ? ` · ${c.minutes} min` : ""}.` : "Aucune question ne correspond."}</p>
     <button class="primary block" data-act="golaunch" ${nb ? "" : "disabled"}>${c.examen ? "Commencer l'examen" : "Lancer le quiz"}</button>
     ${hist.length ? `<div><div class="eyebrow" style="margin-bottom:6px">Derniers quiz mixtes</div><div class="stack" style="gap:6px">${hist.map(s => `<div class="row" style="flex-wrap:nowrap"><span class="grade${s.examen ? " exam" : ""}">${fmtNote(s.note)}${s.examen ? " ⏱" : ""}</span><span class="muted" style="font-size:.88rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.matiere || "Toutes matières")} · ${esc(SOURCES[s.source] || "")}${s.examen ? " · examen" : ""}</span></div>`).join("")}</div></div>` : ""}
   </div>`;
@@ -1363,35 +1820,55 @@ after.setup = () => {
 app.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (a === "back") {
-    if (view.name === "fiche") go({ name: "fiches" });
-    else if (view.name === "transfer") go({ name: tab === "fiches" ? "fiches" : "home" });
-    else if (view.name === "ds" || (view.name === "dsForm" && !view.id)) go({ name: "home" });
-    else if (view.name === "dsForm") go({ name: "ds", id: view.id });
-    else if (view.name === "qForm" || view.name === "import") { qDraft = null; go({ name: "ds", id: view.dsId }); }
-    else if (view.name === "setup") go(view.cfg.dsId ? { name: "ds", id: view.cfg.dsId } : { name: "home" });
-    else go({ name: "home" });
-  }
-  else if (SEL && (a === "open" || a === "openf") && b.classList.contains("ds")) basculerSel(b);
+  if (a === "back") retour();
+  else if (SEL && (a === "open" || a === "openf" || a === "openev") && b.classList.contains("elem")) basculerSel(b);
   else if (a === "selon") entrerSel();
   else if (a === "seloff") { SEL = null; render(); }
   else if (a === "seltout") { const vis = visibles(SEL.kind), tout = vis.every(x => SEL.ids.has(x.id)); vis.forEach(x => tout ? SEL.ids.delete(x.id) : SEL.ids.add(x.id)); render(); }
   else if (a === "seldel") supprimerSel();
-  else if (a === "tab") go({ name: b.dataset.tab === "fiches" ? "fiches" : "home" });
+  else if (a === "tab") go({ name: LISTE[b.dataset.tab] || "home" });
+  /* calendrier et liens */
+  else if (a === "calday") { calJour = calJour === b.dataset.date ? null : b.dataset.date; render(); }
+  else if (a === "calmois") {
+    const d = +b.dataset.d;
+    if (!d) { calMois = null; calJour = null; }
+    else { const [y, m] = (calMois || ymd(new Date()).slice(0, 7)).split("-").map(Number), t = new Date(y, m - 1 + d, 1); calMois = ymd(t).slice(0, 7); calJour = null; }
+    render();
+  }
+  else if (a === "newev") go({ name: "evForm", date: b.dataset.date || "" });
+  else if (a === "openev") go({ name: "ev", id: b.dataset.id, from: ["quizPage", "fiche"].includes(view.name) ? { name: view.name, id: view.id } : undefined });
+  else if (a === "editev") go({ name: "evForm", id: view.id });
+  else if (a === "sharecal") saveFile(`calendrier-revids-${ymd(new Date())}.revids`, calendrierFile()).catch(e => { if (!/cancel/i.test(String(e && e.message))) toast("Partage impossible."); });
+  else if (a === "lier") go({ name: "lier", id: view.id });
+  else if (a === "lieronglet") { view.onglet = b.dataset.k; render(); }
+  else if (a === "liertoutes") { view.toutes = !view.toutes; render(); }
+  else if (a === "coche") { const c = view.coches[view.onglet], id = b.dataset.id; if (c.has(id)) c.delete(id); else c.add(id); render(); }
+  else if (a === "lierok") {
+    const id = view.id, q = [...view.coches.quiz], f = [...view.coches.fiches];
+    relier(id, "quiz", q).then(() => relier(id, "fiches", f)).then(() => { toast(`${q.length + f.length} ${pl(q.length + f.length, "élément relié", "éléments reliés")}`); go({ name: "ev", id }); });
+  }
+  else if (a === "unlink") retirerLien(view.id, b.dataset.kind, b.dataset.id).then(() => toast("Lien retiré"));
+  else if (a === "unlinkev") retirerLien(b.dataset.ev, b.dataset.kind, b.dataset.id).then(() => toast("Lien retiré"));
+  else if (a === "lierev") go({ name: "lierEv", kind: b.dataset.kind, id: b.dataset.id });
+  else if (a === "lierevok") { const k = view.kind, id = view.id, e = evOf(b.dataset.ev);
+    relier(b.dataset.ev, k, [id]).then(() => { toast(`Relié à « ${e ? e.titre : "DS"} »`); go({ name: k === "quiz" ? "quizPage" : "fiche", id }); }); }
+  else if (a === "playev") { const e = evOf(b.dataset.id); if (e) launch({ ids: questionsDuDs(e).map(q => q.id), evId: e.id, source: "toutes", nombre: 0, matiere: e.matiere || "" }); }
+  else if (a === "playquiz") startQuiz(b.dataset.id, false);
+  else if (a === "editf") go({ name: "ficheForm", id: view.id });
   else if (a === "resetf") { const k = b.dataset.kind; F[k].matiere = ""; F[k].statut = ""; RECH[k] = ""; saveF(); render(); }
   else if (a === "zoom") zoomer(b.dataset.ref);
-  else if (a === "voirfiche") go({ name: "fiche", id: b.dataset.id });
-  else if (a === "train") { const f = S.fiches.find(x => x.id === view.id), l = f ? S.ds.filter(d => lies(f, d) && qOf(d.id).length) : [];
+  else if (a === "voirfiche") go({ name: "fiche", id: b.dataset.id, from: view.name === "ev" ? { name: "ev", id: view.id } : undefined });
+  else if (a === "train") { const f = S.fiches.find(x => x.id === view.id), l = f ? S.quiz.filter(d => lies(f, d) && qOf(d.id).length) : [];
     if (l.length === 1) startQuiz(l[0].id, false); else if (l.length) { view.showLies = true; render(); } }
-  else if (a === "trainds") startQuiz(b.dataset.id, false);
+  else if (a === "trainquiz") startQuiz(b.dataset.id, false);
   else if (a === "due") launch({ matiere: "", source: "due", nombre: 20 });
   else if (a === "mixte") go({ name: "setup", cfg: { ...M } });
-  else if (a === "examds") go({ name: "setup", cfg: { dsId: view.id, source: "toutes", nombre: 0, examen: true } });
-  else if (a === "golaunch") { const c = view.cfg; if (!c.dsId) { Object.assign(M, { matiere: c.matiere, source: c.source, nombre: c.nombre, examen: !!c.examen }); saveM(); } launch({ ...c }); }
+  else if (a === "examquiz") go({ name: "setup", cfg: { quizId: view.id, source: "toutes", nombre: 0, examen: true } });
+  else if (a === "golaunch") { const c = view.cfg; if (!c.quizId) { Object.assign(M, { matiere: c.matiere, source: c.source, nombre: c.nombre, examen: !!c.examen }); saveM(); } launch({ ...c }); }
   else if (view.name === "setup" && b.dataset.set) {
     const c = view.cfg, k = b.dataset.set;
     if (k === "examen") c.examen = !c.examen; else if (k === "nombre") c.nombre = +b.dataset.val; else c[k] = b.dataset.val;
-    if (!c.dsId) { M[k] = c[k]; saveM(); }
+    if (!c.quizId) { M[k] = c[k]; saveM(); }
     render();
   }
   else if (a === "openf") go({ name: "fiche", id: b.dataset.id });
@@ -1401,27 +1878,27 @@ app.addEventListener("click", e => {
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Appuie encore pour confirmer"; return; }
     const id = view.id, f = S.fiches.find(x => x.id === id), autres = new Set(S.fiches.filter(x => x.id !== id).flatMap(refsOf));
     for (const r of f ? refsOf(f) : []) if (!autres.has(r)) { IMG.del(r).catch(() => {}); imgCache.delete(r); }
-    write(() => store.del("fiches", id)).then(() => { toast("Fiche supprimée"); go({ name: "fiches" }); });
+    write(() => store.del("fiches", id)).then(() => purgerLiens([id])).then(() => { toast("Fiche supprimée"); go({ name: "fiches" }); });
   }
-  else if (a === "open") go({ name: "ds", id: b.dataset.id });
-  else if (a === "newds") go({ name: "dsForm" });
+  else if (a === "open") go({ name: "quizPage", id: b.dataset.id });
+  else if (a === "newquiz") go({ name: "quizForm" });
   else if (a === "transfer") go({ name: "transfer" });
-  else if (a === "sharedds") { const d = S.ds.find(x => x.id === view.id); saveFile(`${slug(d.titre)}.revids`, dsFile(view.id)).catch(e => { if (!/cancel/i.test(String(e && e.message))) toast("Partage impossible."); }); }
-  else if (a === "editds") go({ name: "dsForm", id: view.id });
-  else if (a === "addq") { qDraft = null; go({ name: "qForm", dsId: view.id }); }
-  else if (a === "editq") { qDraft = null; go({ name: "qForm", dsId: view.id, qid: b.dataset.id }); }
-  else if (a === "import") go({ name: "import", dsId: view.id });
+  else if (a === "sharequiz") { const d = S.quiz.find(x => x.id === view.id); saveFile(`${slug(d.titre)}.revids`, quizFile(view.id)).catch(e => { if (!/cancel/i.test(String(e && e.message))) toast("Partage impossible."); }); }
+  else if (a === "editquiz") go({ name: "quizForm", id: view.id });
+  else if (a === "addq") { qDraft = null; go({ name: "qForm", quizId: view.id }); }
+  else if (a === "editq") { qDraft = null; go({ name: "qForm", quizId: view.id, qid: b.dataset.id }); }
+  else if (a === "import") go({ name: "import", quizId: view.id });
   else if (a === "play") startQuiz(view.id, false);
   else if (a === "replay") launch({ ...Q.cfg, minutesTouchees: false, minutes: Q.exam ? Q.exam.minutes : 0 });
   else if (a === "playerr") {
-    if (view.name === "result") launch({ dsId: Q.dsId, ids: Q.results.filter(r => !r.ok).map(r => r.id), source: "toutes", matiere: Q.cfg.matiere || "" });
+    if (view.name === "result") launch({ quizId: Q.quizId, ids: Q.results.filter(r => !r.ok).map(r => r.id), source: "toutes", matiere: Q.cfg.matiere || "" });
     else startQuiz(view.id, true);
   }
   else if (a === "quit") {
     if (Q.exam && !b.dataset.sure) { b.dataset.sure = "1"; toast("Appuie encore sur × pour abandonner l'examen (aucune note)."); setTimeout(() => { delete b.dataset.sure; }, 3000); return; }
-    const id = Q.dsId; arreterChrono(); Q = null; go(id ? { name: "ds", id } : { name: "home" });
+    const id = Q.quizId, ev = Q.cfg.evId; arreterChrono(); Q = null; go(id ? { name: "quizPage", id } : ev && evOf(ev) ? { name: "ev", id: ev } : { name: "home" });
   }
-  else if (a === "todss") go(Q.dsId ? { name: "ds", id: Q.dsId } : { name: "home" });
+  else if (a === "toquiz") go(Q.quizId ? { name: "quizPage", id: Q.quizId } : Q.cfg.evId && evOf(Q.cfg.evId) ? { name: "ev", id: Q.cfg.evId } : { name: "home" });
   else if (view.name === "quiz") {
     if (b.dataset.pick !== undefined && Q.phase === "ask") { Q.picked = +b.dataset.pick; answer(Q.picked); }
     else if (b.dataset.vfp !== undefined && Q.phase === "ask") { Q.picked = b.dataset.vfp === "1"; answer(Q.picked); }
@@ -1431,7 +1908,7 @@ app.addEventListener("click", e => {
     else if (b.hasAttribute("data-override")) {
       const r = Q.results[Q.results.length - 1]; if (r.ok) return; r.ok = true;
       // « J'avais bon » : Q garde la question telle qu'avant la réponse, on recalcule comme une bonne réponse
-      const q = Q.items[Q.i].q; write(() => store.update("quiz", q.id, resultat(q, true))); render();
+      const q = Q.items[Q.i].q; write(() => store.update("questions", q.id, resultat(q, true))); render();
     }
     else if (b.hasAttribute("data-next")) suivante();
   }

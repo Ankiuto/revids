@@ -1,12 +1,12 @@
 # RéviDS
 
-Appli de révision pour préparer ses DS : **quiz** et **fiches de révision**, 100 % hors ligne.
+Appli de révision pour préparer ses DS : **quiz**, **fiches de révision** et **calendrier des DS**, 100 % hors ligne.
 Les contenus s'importent depuis des fichiers `.revids` ; tout reste stocké sur le téléphone, rien n'est envoyé nulle part.
 
 - **iPhone** (appli web) : https://ankiuto.github.io/revids/
 - **Android** (APK) : [RevIDS.apk](https://ankiuto.github.io/revids/RevIDS.apk)
 
-L'appli démarre **vide** : elle ne contient aucun DS ni aucune fiche. On ajoute les siens par import.
+L'appli démarre **vide** : elle ne contient aucun quiz, aucune fiche ni aucun DS. On ajoute les siens par import.
 
 ## Installer
 
@@ -27,54 +27,67 @@ L'appli démarre **vide** : elle ne contient aucun DS ni aucune fiche. On ajoute
 
 ## Comment ça marche
 
-### Deux onglets
+### Trois onglets
 
-- **Quiz** : la liste des DS, avec le compte à rebours (J-n, ou l'heure le jour même) et le % maîtrisé.
+- **Quiz** : les quiz (ensembles de questions), avec le % maîtrisé et le compte à rebours du prochain DS relié.
 - **Fiches** : les fiches de révision, marquées « À revoir » ou « Révisée ».
+- **Calendrier** : les vrais DS (et oraux, rendus…), en vue mois avec un point de couleur par matière, puis la liste « À venir » avec le compte à rebours (J-n, ou l'heure le jour même). Les DS passés sont repliés dans « Passés ».
 
-Sur chaque liste, trois filtres mémorisés : **Matière**, **Statut** (Tous / À faire / Fait) et **Ordre** (date croissante / décroissante).
-Un DS est « fait » une fois sa date et son heure passées ; une fiche est « faite » une fois marquée révisée.
+Sur les listes Quiz et Fiches, trois filtres mémorisés : **Matière**, **Statut** (Tous / À faire / Fait) et **Ordre** (date croissante / décroissante).
+Un quiz est « fait » quand tous ses DS reliés sont passés (sans DS relié : dès qu'il a été lancé une fois) ; une fiche est « faite » une fois marquée révisée.
 
 ### Quiz
 
 - 4 types de questions : **QCM**, **vrai / faux**, **réponse courte** (majuscules et accents ignorés, plusieurs réponses acceptées), **carte** à retourner (on dit soi-même si on savait).
 - Questions mélangées, correction et explication après chaque réponse, **note sur 20** à la fin.
 - **« Revoir mes erreurs »** relance seulement les questions ratées la dernière fois.
-- On peut créer un DS et ajouter ses propres questions dans l'appli (« + Question » ou « Coller plusieurs »).
+- On peut créer un quiz et ajouter ses propres questions dans l'appli (« + Question » ou « Coller plusieurs »). Un quiz a un titre, une matière, un chapitre et une date facultative (pour l'ordre de la liste).
 - **Répétition espacée** (boîtes de Leitner) : une bonne réponse fait monter la question d'une boîte, une erreur la renvoie en boîte 1 pour le lendemain. Intervalles : J+1, J+3, J+7, J+14, J+30. L'accueil affiche « N questions à revoir aujourd'hui » avec un bouton pour les réviser.
-- **Quiz mixte** : mélange les questions de plusieurs DS. Au choix : la matière (ou toutes), la source (toutes les questions / à revoir aujourd'hui / mes erreurs) et le nombre (10, 20, 30, toutes).
-- **Mode examen** (DS ou quiz mixte) : chrono (1 minute par question par défaut), pas de correction avant la fin, pas de retour en arrière. Les cartes sont exclues (auto-évaluation) et les questions sans réponse comptent fausses. À la fin : note sur 20 et revue des erreurs avec les explications. La note est marquée ⏱ dans l'historique.
-- **Recherche** en haut des listes Quiz et Fiches : titres, matières, chapitres et texte des questions et des fiches, sans tenir compte des accents ni des majuscules. Sur l'onglet Quiz, les questions trouvées s'affichent avec leur DS.
+- **Quiz mixte** : mélange les questions de plusieurs quiz. Au choix : la matière (ou toutes), la source (toutes les questions / à revoir aujourd'hui / mes erreurs) et le nombre (10, 20, 30, toutes).
+- **Mode examen** (quiz ou quiz mixte) : chrono (1 minute par question par défaut), pas de correction avant la fin, pas de retour en arrière. Les cartes sont exclues (auto-évaluation) et les questions sans réponse comptent fausses. À la fin : note sur 20 et revue des erreurs avec les explications. La note est marquée ⏱ dans l'historique.
+- **Recherche** en haut des listes Quiz et Fiches : titres, matières, chapitres et texte des questions et des fiches, sans tenir compte des accents ni des majuscules. Sur l'onglet Quiz, les questions trouvées s'affichent avec leur quiz.
 
 ### Fiches
 
 Une fiche affiche des blocs mis en forme : intertitres, paragraphes, définitions, listes, formules, exemples, encadrés « Attention » et tableaux.
-Boutons : **Marquer comme révisée** / **À revoir**, **Partager la fiche (.revids)**, **Supprimer**.
+Boutons : **Marquer comme révisée** / **À revoir**, **Modifier la fiche** (titre, matière, chapitre, date), **Partager la fiche (.revids)**, **Supprimer**.
 Une fiche peut contenir des **images** (appui pour agrandir).
 
-**Fiche ↔ quiz** : une fiche et un DS de même matière et même chapitre sont liés. La fiche propose « S'entraîner sur ce chapitre », le DS propose « Voir la fiche ».
+Une fiche et un quiz de même matière et même chapitre sont liés : la fiche propose « S'entraîner sur ce chapitre », le quiz propose « Voir la fiche ».
+
+### Calendrier et liens DS ↔ quiz / fiches
+
+- **« + DS »** : titre, type (DS, Oral, Rendu…), matière, chapitre, date, heure, note. Un DS se modifie et se supprime depuis sa page ; la suppression multiple marche aussi ici.
+- **Liens automatiques** : un DS est relié aux quiz et aux fiches de même matière et même chapitre (accents et majuscules ignorés). Un DS sans chapitre est relié à tout ce qui a la même matière.
+- **Liens manuels**, en plus : page d'un DS › « Relier un quiz / une fiche » (liste à cocher, filtrée sur la matière du DS, avec « Toutes les matières » et la recherche) ; page d'un quiz ou d'une fiche › « Relier à un DS ».
+- Chaque lien affiche son origine (**auto** ou **manuel**) et un bouton **Retirer**. Un lien auto retiré ne revient pas.
+- Page d'un DS : ouvrir une fiche, lancer un quiz, ou lancer un **quiz mixte sur tous les quiz reliés**.
+- Pages d'un quiz et d'une fiche : « Prochain DS : CEJM, le 15/12 à 8 h » et la liste des DS reliés.
+- Accueil de l'onglet Quiz : rappel du prochain DS dans les 7 jours, avec un bouton pour réviser ce qui y est relié.
+- Dans tous les formulaires, la matière et le chapitre proposent les valeurs déjà utilisées (on peut toujours en taper une nouvelle) : moins de fautes qui cassent les liens.
 
 ### Importer, partager, sauvegarder
 
-- **Importer** : onglet Quiz ou Fiches › « Importer… · Sauvegarder » › choisir un ou plusieurs fichiers `.revids` (ou coller leur contenu).
+- **Importer** : « Importer… · Sauvegarder » › choisir un ou plusieurs fichiers `.revids` (ou coller leur contenu).
   Sur iPhone, enregistrer d'abord le fichier dans l'app **Fichiers**.
-- **Partager** un DS ou une fiche : bouton sur sa page, crée un fichier `.revids`.
-- **Dossier de synchro** (Android uniquement) : « Importer… › Dossier de synchro › Choisir un dossier ». Les fichiers `.revids` et `.json` nouveaux ou modifiés dans ce dossier sont importés tout seuls à l'ouverture de l'appli et à chaque retour dedans. Supprimer un fichier du dossier ne supprime rien dans l'appli ; les sauvegardes ne sont jamais importées automatiquement. Sur iPhone : utiliser l'import (plusieurs fichiers possibles).
-- **Supprimer plusieurs éléments** : appui long sur un DS ou une fiche (ou bouton « Sélectionner »), cocher, puis « Supprimer ». Un DS part avec ses questions et ses notes, une fiche avec ses images. Le bandeau « Annuler » restaure tout pendant 6 secondes.
-- **Sauvegarder** : « Exporter une sauvegarde » crée un fichier `revids-sauvegarde-AAAA-MM-JJ.json` (DS, questions, notes et fiches), à garder sur Drive, par mail… Il se réimporte par le même bouton, aussi d'un téléphone à l'autre (Android ↔ iPhone).
+- **Partager** un quiz, une fiche ou tout le calendrier : bouton sur sa page, crée un fichier `.revids`.
+- **Dossiers de synchro** (Android uniquement) : « Importer… › Dossiers de synchro ». Deux dossiers choisis séparément : le **dossier des quiz** (quiz et calendriers) et le **dossier des fiches** (fiches). Les fichiers `.revids` et `.json` nouveaux ou modifiés sont importés tout seuls à l'ouverture de l'appli et à chaque retour dedans. Un fichier du mauvais type est ignoré et signalé. Supprimer un fichier d'un dossier ne supprime rien dans l'appli ; les sauvegardes ne sont jamais importées automatiquement. Sur iPhone : utiliser l'import (plusieurs fichiers possibles).
+- **Supprimer plusieurs éléments** : appui long sur un quiz, une fiche ou un DS (ou bouton « Sélectionner »), cocher, puis « Supprimer ». Un quiz part avec ses questions et ses notes, une fiche avec ses images ; ils sont aussi retirés des liens des DS. Le bandeau « Annuler » restaure tout pendant 6 secondes.
+- **Sauvegarder** : « Exporter une sauvegarde » crée un fichier `revids-sauvegarde-AAAA-MM-JJ.json` (quiz, questions, notes, fiches, calendrier et liens), à garder sur Drive, par mail… Il se réimporte par le même bouton, aussi d'un téléphone à l'autre (Android ↔ iPhone). Les anciennes sauvegardes se réimportent toujours.
 
 > Les données sont **uniquement sur le téléphone**. Supprimer l'appli (ou les données de Safari pour ce site) efface tout : exporter une sauvegarde avant.
 
 ## Format des fichiers `.revids`
 
-Du JSON en UTF-8. Un fichier = un DS **ou** une fiche.
+Du JSON en UTF-8. Un fichier = un quiz, une fiche ou un calendrier (ou une liste de ceux-ci).
 
-### DS (quiz)
+### Quiz
 
 ```json
 {
   "format": "revids/1",
-  "ds": { "titre": "Maths – Numération", "matiere": "Maths", "chapitre": "Bases de numération", "date": "2026-12-10", "heure": "08:00" },
+  "type": "quiz",
+  "quiz": { "titre": "Maths – Numération", "matiere": "Maths", "chapitre": "Bases de numération", "date": "2026-12-10" },
   "questions": [
     { "type": "qcm", "question": "FF en hexadécimal vaut ?", "choix": ["240", "255", "256"], "bonne": 1, "explication": "15 × 16 + 15 = 255" },
     { "type": "vf", "question": "Un nombre binaire qui finit par 0 est pair.", "reponse": true },
@@ -88,9 +101,27 @@ Du JSON en UTF-8. Un fichier = un DS **ou** une fiche.
 - `vf` : `reponse` = `true` ou `false`.
 - `courte` : `reponse`, variantes acceptées séparées par `|`.
 - `carte` : `reponse` = le dos de la carte.
-- `explication` : facultative. `heure` : facultative (`HH:MM`).
-- `chapitre` : facultatif ; relie le DS à la fiche de même matière et même chapitre (accents et majuscules ignorés).
-- Même titre et même date qu'un DS existant : les questions sont **ajoutées** au DS, sans doublon.
+- `explication` : facultative. `date` : facultative, sert seulement à l'ordre de la liste.
+- `chapitre` : facultatif ; relie le quiz aux DS et à la fiche de même matière et même chapitre (accents et majuscules ignorés).
+- Même titre et même date qu'un quiz existant : les questions sont **ajoutées** au quiz, sans doublon.
+- **Ancien format** (clé `"ds"` à la place de `"quiz"`, sans `type`) : toujours accepté. S'il a une `date` (et une `heure`), le DS correspondant est aussi ajouté au calendrier, relié à ce quiz.
+
+### Calendrier (DS en lot, facultatif)
+
+```json
+{
+  "format": "revids/1",
+  "type": "calendrier",
+  "evenements": [
+    { "titre": "DS CEJM n°2", "type": "DS", "matiere": "CEJM", "chapitre": "Le contrat", "date": "2026-12-15", "heure": "08:00", "note": "Salle B12",
+      "liensQuiz": [{ "titre": "CEJM – Contrat", "matiere": "CEJM" }], "liensFiches": [{ "titre": "Le contrat", "matiere": "CEJM" }] }
+  ]
+}
+```
+
+- `date` obligatoire (`AAAA-MM-JJ`) ; `heure` (`HH:MM`), `type` (`DS` par défaut), `chapitre`, `note` facultatifs.
+- `liensQuiz` / `liensFiches` : liens manuels, désignés par titre (+ matière) ; ceux qui ne correspondent à rien sont ignorés. Les liens automatiques (même matière + chapitre) n'ont pas besoin d'être écrits.
+- Même titre, même date et même matière qu'un DS existant : il est mis à jour (les liens s'ajoutent).
 
 ### Fiche de révision
 
@@ -113,11 +144,11 @@ Du JSON en UTF-8. Un fichier = un DS **ou** une fiche.
 }
 ```
 
-- `"type": "fiche"` est obligatoire : sans lui, le fichier est lu comme un DS.
+- `"type": "fiche"` est obligatoire.
 - `exemple` et `attention` acceptent un `titre` facultatif.
 - `image` : `src` = image intégrée (`data:image/…;base64,…`), `legende` facultative. À l'import, l'image est redimensionnée (1200 px maximum) et recompressée en JPEG. Les images sont stockées à part (IndexedDB), et incluses dans les sauvegardes et les partages.
 - Seul `**gras**` est interprété (sauf dans `formule`) ; le HTML s'affiche tel quel.
-- Même titre et même matière qu'une fiche existante : la fiche est **remplacée**.
+- Même titre et même matière qu'une fiche existante : la fiche est **remplacée** (ses liens avec les DS sont gardés).
 
 ## Technique
 
