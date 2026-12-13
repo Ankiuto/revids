@@ -460,9 +460,21 @@ function preparerImage(src) {
 }
 
 /* ---------- version web (PWA) : hors ligne + stockage à garder ---------- */
+let majEnAttente = false;
 function setupWeb() {
   if (isNative() || !/^https?:$/.test(location.protocol)) return;
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    // Nouvelle version installée (sw.js : skipWaiting + clients.claim) : affichée tout de suite par un rechargement,
+    // sauf en pleine partie (alors au retour vers une liste). Sans ça, il fallait rouvrir l'appli deux fois.
+    const avait = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!avait || majEnAttente) return;
+      majEnAttente = true;
+      if (["quiz", "assoc", "result"].includes(view.name)) toast("Nouvelle version prête : elle s'affichera à la fin de la partie.");
+      else location.reload();
+    });
+    navigator.serviceWorker.register("sw.js").then(r => r.update()).catch(() => {});
+  }
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 
@@ -844,6 +856,7 @@ const LISTE = { quiz: "home", fiches: "fiches", cal: "cal" };
 const ONGLET = { boutique: "quiz", migration: "quiz", assoc: "quiz", jeu: "quiz", home: "quiz", quizPage: "quiz", quizForm: "quiz", qForm: "quiz", import: "quiz", setup: "quiz", quiz: "quiz", result: "quiz",
   fiches: "fiches", fiche: "fiches", ficheForm: "fiches", note: "fiches", cal: "cal", ev: "cal", evForm: "cal" };
 function go(v) {
+  if (majEnAttente && !["quiz", "assoc", "result"].includes(v.name)) { location.reload(); return; }
   SEL = null;
   if (v.name !== "quiz") arreterChrono();
   if (ONGLET[v.name]) tab = ONGLET[v.name];
