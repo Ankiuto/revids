@@ -23,7 +23,99 @@ const THEMES = {
   nuit: { nom: "Nuit d'encre", couleurs: ["#070B1A", "#1DD3E6", "#0F1630"], meta: "#070B1A" },
   neon: { nom: "Néon", couleurs: ["#0A0A0C", "#FF3EA5", "#39FF88"], meta: "#0A0A0C" },
   jojo: { nom: "Verre rose", couleurs: ["#160B22", "#FF4FA3", "#8A4DFF"], meta: "#160B22" },
+  sable: { nom: "Sable chaud", couleurs: ["#F7F1E6", "#C0672F", "#F4C99B"], meta: "#F7F1E6" },
+  menthe: { nom: "Menthe à l'eau", couleurs: ["#EEF8F4", "#1F9E7A", "#A8E6CF"], meta: "#EEF8F4" },
+  ocean: { nom: "Océan", couleurs: ["#0B1F33", "#29B6F6", "#163752"], meta: "#0B1F33" },
+  foret: { nom: "Forêt", couleurs: ["#13201A", "#7FB35A", "#A3D977"], meta: "#13201A" },
+  corail: { nom: "Corail", couleurs: ["#FFF4EF", "#FF6F59", "#FFC2A8"], meta: "#FFF4EF" },
+  lavande: { nom: "Lavande", couleurs: ["#F6F3FC", "#7B5CC4", "#D7C8F7"], meta: "#F6F3FC" },
+  cafe: { nom: "Café crème", couleurs: ["#1E1612", "#D9A46C", "#35271F"], meta: "#1E1612" },
+  sakura: { nom: "Cerisier", couleurs: ["#FFF5F7", "#D9467A", "#FFC9D6"], meta: "#FFF5F7" },
+  automne: { nom: "Automne", couleurs: ["#F4EEE6", "#C25B1E", "#F2A65A"], meta: "#F4EEE6" },
+  glace: { nom: "Glacier", couleurs: ["#EEF6FB", "#2E8BC9", "#BDE6FB"], meta: "#EEF6FB" },
+  parchemin: { nom: "Parchemin", couleurs: ["#F1E6CC", "#7A4A1E", "#E6C67A"], meta: "#F1E6CC" },
+  terminal: { nom: "Terminal", couleurs: ["#050A05", "#33FF33", "#1F5F1F"], meta: "#050A05" },
+  manga: { nom: "Planche de manga", couleurs: ["#FFFFFF", "#000000", "#BBBBBB"], meta: "#FFFFFF" },
+  synthwave: { nom: "Synthwave", couleurs: ["#1A0B2E", "#FF2E97", "#2EF2D0"], meta: "#1A0B2E" },
 };
+// Tous les cosmétiques équipés : thème, couleur, fond (sur <html>) ; cadre et titre (bandeau) ; effet et son (bonnes réponses)
+let COSM = {};
+try { COSM = JSON.parse(localStorage.getItem("revids-cosm") || "{}") || {}; } catch (e) {}
+const valeurCosm = cat => (COSM[cat] && COSM[cat].valeur) || {};
+const contraste = hex => { const n = parseInt(String(hex).slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 150 ? "#111111" : "#FFFFFF"; };
+function appliquerCosmetiques(equipes) {
+  COSM = equipes || {};
+  try { localStorage.setItem("revids-cosm", JSON.stringify(COSM)); } catch (e) {}
+  appliquerTheme(valeurCosm("theme").theme || "sobre");
+  const r = document.documentElement, c = valeurCosm("accent").couleurs;
+  if (c && c[0]) { r.style.setProperty("--accent", c[0]); r.style.setProperty("--accent-ink", contraste(c[0])); }
+  else { r.style.removeProperty("--accent"); r.style.removeProperty("--accent-ink"); }
+  if (valeurCosm("fond").classe) r.dataset.fond = valeurCosm("fond").classe; else delete r.dataset.fond;
+  // Version perso dans le tableau de bord : le menu du compte affiche aussi cadre et titre
+  if (PERSO) try { localStorage.setItem("rev_cosm", JSON.stringify(COSM)); if (window.parent !== window && window.parent.appliquerCosmetiques) window.parent.appliquerCosmetiques(COSM); } catch (e) {}
+}
+// Effets de bonne réponse : particules en DOM, retirées après l'animation
+function jouerEffet(code, el) {
+  if (!code || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let calque = document.querySelector(".effets");
+  if (!calque) { calque = document.createElement("div"); calque.className = "effets"; document.body.appendChild(calque); }
+  const b = (el || document.querySelector(".question") || document.body).getBoundingClientRect();
+  const x = b.left + b.width / 2, y = b.top + Math.min(b.height, 120) / 2;
+  const ajout = (cls, style, txt) => { const d = document.createElement("div"); d.className = "particule " + cls; d.style.cssText = `--x:${x}px;--y:${y}px;` + (style || ""); if (txt) d.textContent = txt; calque.appendChild(d); setTimeout(() => d.remove(), 1800); };
+  const hasard = (a, b) => a + Math.random() * (b - a);
+  const COUL = ["#ff4d4d", "#ffb84d", "#ffe14d", "#4dff88", "#4dc3ff", "#9b4dff", "#ff4fa3"];
+  const vole = (cls, n, txt, opts) => { for (let i = 0; i < n; i++) { const a = hasard(0, Math.PI * 2), d = hasard(60, 160);
+    ajout(cls, `--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - (opts && opts.monte ? 80 : 0)}px;--r:${hasard(-180, 180)}deg;--c:${COUL[i % COUL.length]};--t:${hasard(.9, 1.6)}rem;--s:${hasard(8, 18)}px`, txt && txt[i % txt.length]); } };
+  const tombe = (txt, n) => { for (let i = 0; i < n; i++) ajout("p-tombe", `--x:${hasard(0, innerWidth)}px;--y:0px;--dx:${hasard(-40, 40)}px;--dy:${hasard(innerHeight * .6, innerHeight)}px;--r:${hasard(-200, 200)}deg;--t:${hasard(.8, 1.4)}rem;--duree:${hasard(1.2, 1.7)}s`, txt[i % txt.length]); };
+  switch (code) {
+    case "eclats": for (let i = 0; i < 14; i++) ajout("p-eclat", `--a:${i * 360 / 14}deg;--d:${hasard(60, 120)}px`); break;
+    case "onde": ajout("p-onde"); break;
+    case "bulles": vole("p-bulle", 10, null, { monte: true }); break;
+    case "coeurs": vole("p-vole", 12, ["❤", "💖", "💗"]); break;
+    case "etoiles": vole("p-vole", 12, ["★", "✦", "✧"]); break;
+    case "flocons": tombe(["❄", "❅", "❆"], 18); break;
+    case "pixels": vole("p-pixel", 22); break;
+    case "confettis": vole("p-confetti", 24); break;
+    case "pieces": tombe(["🪙"], 16); break;
+    case "arc": ajout("p-arc"); break;
+    case "feux": [[-80, -30], [70, -50], [0, -90]].forEach(([dx, dy], k) => setTimeout(() => { for (let i = 0; i < 14; i++) { const a = i * Math.PI * 2 / 14;
+      ajout("p-vole", `--x:${x + dx}px;--y:${y + dy}px;--dx:${Math.cos(a) * 70}px;--dy:${Math.sin(a) * 70}px;--r:0deg;--t:.8rem;color:${COUL[(i + k) % COUL.length]}`, "●"); } }, k * 220)); break;
+    case "gogogo": for (let i = 0; i < 6; i++) ajout("p-go", `--x:${x + hasard(-120, 120)}px;--dx:${hasard(-30, 30)}px;--t:${hasard(1.4, 2.6)}rem;animation-delay:${i * 90}ms`, "ゴ"); break;
+    case "eclair": { const d = document.createElement("div"); d.className = "p-eclair"; calque.appendChild(d); setTimeout(() => d.remove(), 600); ajout("p-zigzag"); break; }
+    case "impact": ajout("p-rayons"); ajout("p-impact", "", "ドン"); break;
+  }
+}
+// Sons de bonne réponse, synthétisés (Web Audio) : aucun fichier son
+let audio = null;
+function jouerSon(code) {
+  if (!code) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const t0 = audio.currentTime;
+    const note = (freq, debut, duree, type, vol, glisse) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t0 + debut);
+      if (glisse) o.frequency.exponentialRampToValueAtTime(glisse, t0 + debut + duree);
+      g.gain.setValueAtTime(0.0001, t0 + debut); g.gain.exponentialRampToValueAtTime(vol || .18, t0 + debut + .01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + debut + duree);
+      o.connect(g).connect(audio.destination); o.start(t0 + debut); o.stop(t0 + debut + duree + .02);
+    };
+    const S = {
+      pop: () => note(600, 0, .08, "sine", .25, 1200),
+      bulle: () => note(300, 0, .18, "sine", .22, 900),
+      clic: () => { note(1800, 0, .03, "square", .08); note(1200, .04, .03, "square", .06); },
+      xylo: () => [784, 988, 1319].forEach((f, i) => note(f, i * .07, .25, "triangle", .2)),
+      arcade: () => [523, 659, 784, 1047].forEach((f, i) => note(f, i * .06, .09, "square", .08)),
+      piano: () => [523, 659, 784].forEach(f => note(f, 0, .6, "triangle", .12)),
+      laser: () => note(1600, 0, .22, "sawtooth", .07, 200),
+      carillon: () => [1047, 1319, 1568, 2093].forEach((f, i) => note(f, i * .09, .7, "sine", .1)),
+      harpe: () => [392, 494, 587, 784, 988].forEach((f, i) => note(f, i * .05, .5, "triangle", .1)),
+      victoire: () => [[523, 0, .12], [523, .12, .12], [523, .24, .12], [659, .36, .4], [587, .5, .12], [659, .62, .12], [784, .74, .5]].forEach(([f, d, l]) => note(f, d, l, "square", .07)),
+    };
+    (S[code] || (() => {}))();
+  } catch (e) {}
+}
 function appliquerTheme(code) {
   const t = THEMES[code] ? code : "sobre", r = document.documentElement;
   if (t === "sobre") delete r.dataset.rev; else r.dataset.rev = t;
@@ -32,6 +124,7 @@ function appliquerTheme(code) {
 }
 try { appliquerTheme(localStorage.getItem("revids-theme") || "sobre"); } catch (e) {}
 const themeDuProfil = p => { const e = p && p.equipes && p.equipes.theme; return e && e.valeur && e.valeur.theme || "sobre"; };
+appliquerCosmetiques(COSM);
 
 // Identifiants compatibles PocketBase (15 caractères a-z 0-9), créés même hors ligne
 const uid = () => RevJeu.nouvelId();
@@ -234,22 +327,16 @@ const ProgLocale = (() => {
   const CLE = "revids-profil";
   const XP_BONNE = 10, XP_FLASH = 4, XP_VITESSE_MAX = 6, XP_SERIE_MAX = 10, XP_PAIRE = 6, MULT_DS = 1.5, PIECES_NIVEAU = 25, PROTECTIONS_MAX = 2;
   const LIMITES = { qcm: 20, express: 30, survie: 30 };
-  const ARTICLES = [   // mêmes codes et prix que la boutique du serveur
-    { code: "theme_surligneur", categorie: "theme", rarete: "commun", prix: 80, nom: "Surligneur", description: "Le jaune fluo et le stylo rouge de la première RéviDS.", valeur: { theme: "surligneur" } },
-    { code: "theme_papier", categorie: "theme", rarete: "rare", prix: 120, nom: "Cahier à carreaux", description: "Papier quadrillé, encre bleue, marge rouge.", valeur: { theme: "papier" } },
-    { code: "theme_craie", categorie: "theme", rarete: "rare", prix: 150, nom: "Tableau noir", description: "Vert ardoise et craie blanche.", valeur: { theme: "craie" } },
-    { code: "theme_nuit", categorie: "theme", rarete: "epique", prix: 200, nom: "Nuit d'encre", description: "Bleu nuit profond, reflets cyan.", valeur: { theme: "nuit" }, niveau: 3 },
-    { code: "theme_neon", categorie: "theme", rarete: "epique", prix: 240, nom: "Néon", description: "Noir mat et lueurs électriques.", valeur: { theme: "neon" }, niveau: 5 },
-    { code: "theme_jojo", categorie: "theme", rarete: "legendaire", prix: 320, nom: "Verre rose", description: "Le verre dépoli rose et violet.", valeur: { theme: "jojo" }, niveau: 6 },
-    { code: "protection_serie", categorie: "protection", rarete: "rare", prix: 60, nom: "Protection de série", description: "Sauve ta série si tu oublies de réviser un jour (2 en stock maximum).", valeur: {} },
-  ];
+  // Même catalogue que le serveur (commun/boutique.js) ; sans succès ici, les articles « succès » s'obtiennent au niveau 8
+  const ARTICLES = RevBoutique.ITEMS.map(a => a.succes ? Object.assign({}, a, { niveau: Math.max(a.niveau || 0, 8), succes: undefined }) : a);
   const xpPourNiveau = n => 100 + 40 * (n - 1);
   function niveauDe(xp) { let n = 1, reste = xp; while (reste >= xpPourNiveau(n)) { reste -= xpPourNiveau(n); n++; } return { niveau: n, xp_niveau: reste, xp_prochain: xpPourNiveau(n) }; }
   let P = null;
   function charger() {
     if (P) return P;
     try { P = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
-    P = Object.assign({ xp: 0, pieces: 0, streak: 0, record_streak: 0, derniere: "", protections: 0, possedes: [], theme: "", records: {} }, P || {});
+    P = Object.assign({ xp: 0, pieces: 0, streak: 0, record_streak: 0, derniere: "", protections: 0, possedes: [], equipes: {}, records: {} }, P || {});
+    if (P.theme) { P.equipes.theme = "theme_" + P.theme; delete P.theme; }   // ancien format (thèmes seulement)
     return P;
   }
   const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(P)); } catch (e) {} };
@@ -262,10 +349,15 @@ const ProgLocale = (() => {
     if (ecart === 1 || ecart - 1 <= p.protections) return { streak: p.streak, aujourdhui: false, protections_utilisees: ecart - 1 };
     return { streak: 0, aujourdhui: false, perdue: p.streak };
   }
+  function equipesDe(p) {
+    const out = {};
+    for (const cat in p.equipes) { const a = ARTICLES.find(x => x.code === p.equipes[cat]); if (a) out[cat] = { code: a.code, nom: a.nom, valeur: a.valeur }; }
+    return out;
+  }
   function profil() {
     const p = charger(), n = niveauDe(p.xp), s = etatSerie(ymd(today()));
     return { xp: p.xp, niveau: n.niveau, xp_niveau: n.xp_niveau, xp_prochain: n.xp_prochain, solde: p.pieces, streak: s.streak, streak_aujourdhui: s.aujourdhui,
-      protections: p.protections, records: p.records, equipes: p.theme ? { theme: { code: "theme_" + p.theme, valeur: { theme: p.theme } } } : {} };
+      protections: p.protections, records: p.records, equipes: equipesDe(p) };
   }
   // Fin de partie : partie = ce que l'appli enverrait au serveur ; resultats = [{ ok }] dans l'ordre du journal
   function finPartie(partie, resultats, bonusDs) {
@@ -319,7 +411,7 @@ const ProgLocale = (() => {
   function boutique() {
     const p = charger(), niveau = niveauDe(p.xp).niveau;
     return { solde: p.pieces, niveau, protections: p.protections, protections_max: PROTECTIONS_MAX,
-      items: ARTICLES.map(a => ({ ...a, possede: a.categorie !== "protection" && p.possedes.includes(a.code), equipe: a.valeur.theme && p.theme === a.valeur.theme,
+      items: ARTICLES.map(a => ({ ...a, possede: a.categorie !== "protection" && (p.possedes.includes(a.code) || (a.prix === 0 && !a.niveau)), equipe: p.equipes[a.categorie] === a.code,
         verrou: a.niveau && niveau < a.niveau ? `Niveau ${a.niveau}` : "" })) };
   }
   function acheter(code) {
@@ -328,14 +420,14 @@ const ProgLocale = (() => {
     if (a.niveau && niveauDe(p.xp).niveau < a.niveau) throw new Error(`Pas encore débloqué : niveau ${a.niveau}.`);
     if (p.pieces < a.prix) throw new Error("Pas assez de pièces.");
     if (a.categorie === "protection") { if (p.protections >= PROTECTIONS_MAX) throw new Error("Stock plein."); p.protections++; }
-    else { if (p.possedes.includes(code)) throw new Error("Tu l'as déjà."); p.possedes.push(code); if (a.valeur.theme) p.theme = a.valeur.theme; }
+    else { if (p.possedes.includes(code)) throw new Error("Tu l'as déjà."); p.possedes.push(code); p.equipes[a.categorie] = code; }   // équipé directement
     p.pieces -= a.prix; sauver();
     return { solde: p.pieces };
   }
   function equiper(categorie, code) {
     const p = charger();
-    if (!code) p.theme = "";
-    else { const a = ARTICLES.find(x => x.code === code); if (!a || !p.possedes.includes(code)) throw new Error("Tu ne possèdes pas ce thème."); p.theme = a.valeur.theme; }
+    if (!code) delete p.equipes[categorie];
+    else { const a = ARTICLES.find(x => x.code === code); if (!a || a.categorie !== categorie || !p.possedes.includes(code)) throw new Error("Tu ne possèdes pas cet article."); p.equipes[categorie] = code; }
     sauver(); return profil();
   }
   // Sauvegarde : la progression voyage avec les données (et revient à l'import si elle est plus avancée)
@@ -352,14 +444,14 @@ function bonusDsLocal() {
   const ds = dsProches(), tous = new Map([...S.questions, ...S.cours].map(q => [q.id, q]));
   return id => { const q = tous.get(id); if (!q) return false; const c = communDe(q); return !!(ds.quiz[q.quizId] || ds.notes[q.note] || ds.matieres[norm(c.matiere)]); };
 }
-if (!PERSO) try { appliquerTheme(themeDuProfil(ProgLocale.profil())); } catch (e) {}
+if (!PERSO) try { appliquerCosmetiques(ProgLocale.profil().equipes); } catch (e) {}
 
 /* ---------- version perso : compte PocketBase, synchro, profil ---------- */
 async function startPerso() {
   store = StockagePB.creer({ url: window.REVIDS.url, jeu: RevJeu });
   store.on("etat", majBandeau);
-  store.on("profil", () => { appliquerTheme(themeDuProfil(store.profil)); if (loaded && VUES_VIVANTES.includes(view.name)) render(); });
-  if (store.profil) appliquerTheme(themeDuProfil(store.profil));
+  store.on("profil", () => { appliquerCosmetiques((store.profil || {}).equipes); if (loaded && VUES_VIVANTES.includes(view.name)) render(); });
+  if (store.profil) appliquerCosmetiques((store.profil || {}).equipes);
   store.on("refus", ev => toast(ev.erreur || "Modification refusée par le serveur.", 5000));
   setupBackButton();
   setupWeb();
@@ -393,8 +485,11 @@ after.login = () => {
 // Bandeau du haut (version perso) : niveau, XP, pièces, série, état de la synchro
 function bandeau() {
   const p = profilCourant();
+  const nom = PERSO ? ((store.compte || {}).name || "?") : "";
+  const titre = valeurCosm("titre").texte;
   const prof = p ? `<div class="profil">
-      <span class="niv">Niv. ${p.niveau}</span>
+      <button class="avatar ${esc(valeurCosm("cadre").classe || "")}" data-act="boutique" title="Boutique : cadres, titres, thèmes…" style="padding:0;min-height:0">${esc(nom ? nom[0].toUpperCase() : "★")}</button>
+      <span class="qui"><span class="niv">Niv. ${p.niveau}</span>${titre ? `<span class="titre-perso ${esc(valeurCosm("titre").classe || "")}">${esc(titre)}</span>` : ""}</span>
       <span class="xpbar" role="progressbar" aria-label="Expérience" aria-valuenow="${p.xp_niveau}" aria-valuemax="${p.xp_prochain}"><i style="width:${Math.round(p.xp_niveau / p.xp_prochain * 100)}%"></i></span>
       <button class="cpt lien-boutique" data-act="boutique" title="Pièces : ouvrir la boutique">🪙 ${p.solde}</button>
       <span class="cpt${p.streak_aujourdhui ? "" : " eteint"}" title="Série de jours">🔥 ${p.streak}</span>
@@ -2013,6 +2108,7 @@ function choixAssoc(cote, i) {
     const p = A.paires[g];
     A.trouvees.add(g);
     Q.results.push({ id: p.q, ok: true });
+    jouerEffet(valeurCosm("effet").effet, document.querySelector(".assoc-grille")); jouerSon(valeurCosm("son").son);
     Q.journal.push({ q: p.q, format: "paire", reponse: { gauche: p.g, droite: p.d }, ms: Date.now() - Q.montre });
     Q.montre = Date.now();
     if (A.trouvees.size === A.paires.length) { finir(); return; }
@@ -2136,6 +2232,7 @@ function answer(ans) {
   const horsDelai = !!Q.horsDelai; Q.horsDelai = false;
   const it = Q.items[Q.i], ok = !horsDelai && check(it, ans), q = it.q;
   Q.results.push({ id: q.id, ok, given: ans, avant: etatLeitner(it), horsDelai });
+  if (ok && !Q.exam) { jouerEffet(valeurCosm("effet").effet); jouerSon(valeurCosm("son").son); }
   if (Q.mode === "survie" && !ok) Q.vies--;
   // Flashcard ratée : elle revient une fois en fin de séance
   if (Q.mode === "flashcards" && !ok && Q.items.filter(x => x.q.id === q.id).length < 2) {
@@ -2189,7 +2286,7 @@ function finir() {
     const partie = partieDe(false);
     if (Q.fantome) { const t = Q.journal.reduce((x, j) => x + j.ms, 0); partie.fantomeGagne = ok > Q.fantome.bonnes || (ok === Q.fantome.bonnes && t < Q.fantome.duree); }
     Q.serveur = { fin: ProgLocale.finPartie(partie, Q.results, bonusDsLocal()) }; Q.validation = "ok";
-    appliquerTheme(themeDuProfil(ProgLocale.profil()));
+    appliquerCosmetiques(ProgLocale.profil().equipes);
   }
   go({ name: "result" });
 }
@@ -2305,31 +2402,44 @@ after.migration = () => {
 };
 
 /* ----- boutique : thèmes de l'appli, protections de série, cosmétiques du tableau de bord ----- */
-const CATS_BOUTIQUE = PERSO ? [["theme", "Thèmes"], ["protection", "Divers"], ["tableau", "Tableau de bord"]] : [["theme", "Thèmes"], ["protection", "Divers"]];
+const CATS_BOUTIQUE = RevBoutique.CATEGORIES;
 const RARETES = { commun: "Commun", rare: "Rare", epique: "Épique", legendaire: "Légendaire" };
+const INFO_CAT = { cadre: "Autour de ton avatar, dans le bandeau" + (PERSO ? " et dans le menu du tableau de bord." : "."), titre: "Sous ton niveau" + (PERSO ? ", et dans le menu du tableau de bord." : "."),
+  effet: "À chaque bonne réponse (pas en mode examen).", son: "À chaque bonne réponse. Monte le volume pour essayer.", accent: "Couleur des boutons et des barres, par-dessus le thème.", fond: "Motif discret derrière l'appli." };
+function apercuArticle(it) {
+  const v = it.valeur || {};
+  switch (it.categorie) {
+    case "theme": return `<div class="apercu">${(THEMES[v.theme] || THEMES.sobre).couleurs.map(c => `<i style="background:${c}"></i>`).join("")}</div>`;
+    case "accent": return `<div class="apercu">${(v.couleurs || []).map(c => `<i style="background:${esc(c)}"></i>`).join("")}</div>`;
+    case "fond": return `<div class="apercu-zone"><div class="apercu-fond" data-fond-apercu="${esc(v.classe || "")}"></div></div>`;
+    case "cadre": return `<div class="apercu-zone"><span class="avatar ${esc(v.classe || "")}">${esc(PERSO ? (((store.compte || {}).name || "?")[0] || "?").toUpperCase() : "★")}</span></div>`;
+    case "titre": return `<div class="apercu-zone"><span class="titre-perso ${esc(v.classe || "")}">${esc(v.texte || "")}</span></div>`;
+    default: return "";
+  }
+}
 function vBoutique() {
   const B = view.data, cat = view.cat || "theme";
-  const apercu = t => `<div class="apercu">${(THEMES[t] || THEMES.sobre).couleurs.map(c => `<i style="background:${c}"></i>`).join("")}</div>`;
   let contenu;
   if (view.erreur) contenu = `<p class="muted" style="margin:0">${esc(view.erreur)}</p>`;
   else if (!B) contenu = `<p class="muted" style="margin:0">Chargement de la boutique…</p>`;
   else {
-    let items = B.items.filter(it => cat === "tableau" ? ["cadre", "titre"].includes(it.categorie) : it.categorie === cat);
+    let items = B.items.filter(it => it.categorie === cat);
     if (cat === "theme") items = [{ code: "", nom: "Sobre", categorie: "theme", rarete: "commun", prix: 0, description: "Le thème de base : simple et calme.", valeur: { theme: "sobre" }, possede: true, equipe: !B.items.some(x => x.categorie === "theme" && x.equipe) }, ...items];
-    contenu = `<div class="boutique">${items.map(it => {
-      const bouton = it.categorie === "protection" ? `<button class="primary" data-achat="${esc(it.code)}" ${B.solde < it.prix || B.protections >= B.protections_max ? "disabled" : ""}>${B.protections >= B.protections_max ? "Stock plein" : `Acheter · ${it.prix} 🪙`}</button>`
-        : it.equipe ? `<button disabled>Équipé</button>`
-        : it.possede ? `<button data-equiper="${esc(it.code)}" data-cat="${esc(it.categorie)}">Équiper</button>`
+    const essai = it => it.categorie === "effet" ? `<button data-essai-effet="${esc(it.valeur.effet)}">Essayer</button>` : it.categorie === "son" ? `<button data-essai-son="${esc(it.valeur.son)}">Écouter</button>` : "";
+    contenu = `${INFO_CAT[cat] ? `<p class="muted" style="margin:0;font-size:.88rem">${INFO_CAT[cat]}</p>` : ""}<div class="boutique">${items.map(it => {
+      const principal = it.categorie === "protection" ? `<button class="primary" data-achat="${esc(it.code)}" ${B.solde < it.prix || B.protections >= B.protections_max ? "disabled" : ""}>${B.protections >= B.protections_max ? "Stock plein" : `Acheter · ${it.prix} 🪙`}</button>`
+        : it.equipe ? (it.categorie === "theme" ? `<button disabled>Équipé</button>` : `<button data-equiper="" data-cat="${esc(it.categorie)}">Retirer</button>`)
+        : it.possede ? `<button class="primary" data-equiper="${esc(it.code)}" data-cat="${esc(it.categorie)}">Équiper</button>`
         : it.verrou ? `<button disabled>🔒 ${esc(it.verrou)}</button>`
-        : `<button class="primary" data-achat="${esc(it.code)}" ${B.solde < it.prix ? "disabled" : ""}>Acheter · ${it.prix} 🪙</button>`;
-      return `<div class="article">${it.categorie === "theme" ? apercu(it.valeur.theme) : ""}<span class="rarete ${esc(it.rarete)}">${RARETES[it.rarete] || ""}</span>
-        <b>${esc(it.nom)}</b><span class="desc">${esc(it.description || (it.categorie === "titre" ? "Titre affiché sous ton pseudo dans le tableau de bord." : it.categorie === "cadre" ? "Cadre de ton avatar dans le tableau de bord." : ""))}</span>${bouton}</div>`;
+        : `<button class="primary" data-achat="${esc(it.code)}" ${B.solde < it.prix ? "disabled" : ""}>${it.prix ? `Acheter · ${it.prix} 🪙` : "Gratuit"}</button>`;
+      return `<div class="article">${apercuArticle(it)}<span class="rarete ${esc(it.rarete)}">${RARETES[it.rarete] || ""}${it.equipe && it.categorie !== "theme" ? " · équipé" : ""}</span>
+        <b>${esc(it.nom)}</b><span class="desc">${esc(it.description || "")}</span><div class="actions">${essai(it)}${principal}</div></div>`;
     }).join("")}</div>
     ${cat === "protection" ? `<p class="muted" style="margin:0;font-size:.85rem">Protections en stock : ${B.protections}/${B.protections_max}. Elles sauvent ta série si tu oublies de réviser un jour.</p>` : ""}`;
   }
   return `${header("Boutique", true, B ? `<span class="cpt" style="font-weight:800">🪙 ${B.solde}</span>` : "")}
   <div class="stack">
-    <div class="seg" style="grid-template-columns:repeat(${CATS_BOUTIQUE.length},1fr)">${CATS_BOUTIQUE.map(([k, l]) => `<button type="button" data-bcat="${k}" aria-pressed="${cat === k}">${l}</button>`).join("")}</div>
+    <div class="puces-cat">${CATS_BOUTIQUE.map(([k, l]) => `<button type="button" data-bcat="${k}" aria-pressed="${cat === k}">${l}</button>`).join("")}</div>
     ${contenu}
   </div>`;
 }
@@ -2342,10 +2452,10 @@ async function acheterArticle(code, b) {
   b.disabled = true;
   try { const r = await sourceBoutique().acheter(code); toast("Acheté !"); view.data = await sourceBoutique().boutique(); if (r.nouveaux_succes && r.nouveaux_succes.length) toast("Succès : " + r.nouveaux_succes.map(x => x.nom).join(", "), 4000); }
   catch (e) { toast(e.reseau ? "Pas de connexion : achat impossible." : e.message); }
-  appliquerTheme(themeDuProfil(profilCourant())); render();
+  appliquerCosmetiques((profilCourant() || {}).equipes); render();
 }
 async function equiperArticle(cat, code) {
-  try { await sourceBoutique().equiper(cat, code); view.data = await sourceBoutique().boutique(); appliquerTheme(themeDuProfil(profilCourant())); }
+  try { await sourceBoutique().equiper(cat, code); view.data = await sourceBoutique().boutique(); appliquerCosmetiques((profilCourant() || {}).equipes); }
   catch (e) { toast(e.reseau ? "Pas de connexion : réessaie plus tard." : e.message); }
   render();
 }
@@ -2499,6 +2609,8 @@ app.addEventListener("click", e => {
   else if (view.name === "boutique" && b.dataset.achat) acheterArticle(b.dataset.achat, b);
   else if (view.name === "boutique" && b.dataset.equiper !== undefined) equiperArticle(b.dataset.cat, b.dataset.equiper);
   else if (view.name === "boutique" && b.dataset.bcat) { view.cat = b.dataset.bcat; render(); }
+  else if (b.dataset.essaiEffet) jouerEffet(b.dataset.essaiEffet, b);
+  else if (b.dataset.essaiSon) jouerSon(b.dataset.essaiSon);
   else if (a === "golancerjeu") launch({ jeu: view.mode, matiere: view.matiere || "" });
   else if (view.name === "jeu" && b.dataset.jeumode) { view.mode = b.dataset.jeumode; render(); }
   else if (view.name === "quiz") {

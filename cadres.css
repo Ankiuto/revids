@@ -1,0 +1,45 @@
+/* RéviDS : cadres d'avatar et styles de titres de la boutique (CSS original, aucune image).
+   Utilisé par l'appli (bandeau) et par le menu du compte du tableau de bord (site/revids/cadres.css, ajouté par menu.js).
+   L'élément porte la classe « avatar » + la classe du cadre (valeur.classe du catalogue commun/boutique.js). */
+.avatar{position:relative}
+.avatar[class*="cadre-"]::before,.avatar[class*="cadre-"]::after{content:"";position:absolute;pointer-events:none;border-radius:inherit}
+@keyframes rv-tourne{to{transform:rotate(360deg)}}
+@keyframes rv-tremble{50%{transform:translate(.5px,-.5px)}}
+
+.cadre-simple{box-shadow:0 0 0 2px var(--accent,#ff4fa3)}
+.cadre-pointilles::before{inset:-4px;border:2px dotted var(--accent,#ff4fa3);border-radius:50%}
+.cadre-double{box-shadow:0 0 0 2px var(--card,#fff),0 0 0 4px var(--accent,#ff4fa3),0 0 0 6px var(--card,#fff),0 0 0 8px var(--accent,#ff4fa3)}
+.cadre-neon{box-shadow:0 0 0 2px #ff4fa3,0 0 10px 2px rgba(255,79,163,.75);animation:rv-neon 2.4s ease-in-out infinite}
+@keyframes rv-neon{50%{box-shadow:0 0 0 2px #ff7cc0,0 0 16px 4px rgba(255,79,163,.9)}53%{box-shadow:0 0 0 2px #ff4fa3,0 0 4px 1px rgba(255,79,163,.4)}}
+.cadre-givre{box-shadow:0 0 0 2px #bfe8ff,0 0 12px 3px rgba(150,215,255,.8),inset 0 0 6px rgba(255,255,255,.7)}
+.cadre-givre::after{inset:-7px;border-radius:50%;background:radial-gradient(circle at 15% 20%,#fff 1.5px,transparent 2px),radial-gradient(circle at 85% 30%,#e8f7ff 1.2px,transparent 1.8px),radial-gradient(circle at 70% 90%,#fff 1.4px,transparent 2px);animation:rv-scintille 1.8s ease-in-out infinite alternate}
+.cadre-pixel{border-radius:4px!important;box-shadow:0 0 0 2px #160b22,2px 0 0 2px #8a4dff,-2px 0 0 2px #8a4dff,0 2px 0 2px #ff4fa3,0 -2px 0 2px #ff4fa3}
+.cadre-coeur{box-shadow:0 0 0 2px #ff5d8f}
+.cadre-coeur::after{content:"♥";inset:auto -6px -6px auto;width:auto;height:auto;border-radius:0;font-size:.8em;line-height:1;color:#ff3d73;text-shadow:0 0 3px #fff;animation:rv-bat 1s ease-in-out infinite}
+@keyframes rv-bat{20%{transform:scale(1.3)}40%{transform:scale(1)}}
+.cadre-or{box-shadow:0 0 0 2px #ffd23f,0 0 0 4px #2a1600,0 0 0 6px #ffb81f,0 3px 10px rgba(255,184,31,.5)}
+.cadre-etoile{box-shadow:0 0 0 2px rgba(255,210,63,.6)}
+.cadre-etoile::after{inset:-8px;border-radius:50%;background:radial-gradient(circle at 50% 3px,#ffe680 3px,transparent 3.6px);filter:drop-shadow(0 0 4px #ffd23f);animation:rv-tourne 2.6s linear infinite}
+.cadre-flamme{box-shadow:0 0 0 2px #ff7a1a}
+.cadre-flamme::before{inset:-6px;z-index:-1;border-radius:50%;background:conic-gradient(from 0deg,#ff3d00,#ffb300,#ff6a00,#ffd54f,#ff3d00);filter:blur(2px);animation:rv-tourne 1.6s linear infinite,rv-vacille .3s steps(2) infinite}
+@keyframes rv-vacille{50%{opacity:.75}}
+.cadre-orbite::before{inset:-6px;border:2px dashed rgba(138,220,255,.85);animation:rv-tourne 6s linear infinite}
+.cadre-orbite::after{inset:-9px;border-radius:50%;background:radial-gradient(circle at 50% 4px,#8adcff 3px,transparent 3.6px);filter:drop-shadow(0 0 4px #8adcff);animation:rv-tourne 2.2s linear infinite}
+.cadre-glitch{box-shadow:2px 0 0 2px rgba(255,0,80,.8),-2px 0 0 2px rgba(0,230,255,.8);animation:rv-glitch 2.5s steps(1) infinite}
+@keyframes rv-glitch{0%,100%{box-shadow:2px 0 0 2px rgba(255,0,80,.8),-2px 0 0 2px rgba(0,230,255,.8)}48%{box-shadow:-3px 1px 0 2px rgba(255,0,80,.8),3px -1px 0 2px rgba(0,230,255,.8)}52%{box-shadow:1px -2px 0 2px rgba(255,0,80,.8),-1px 2px 0 2px rgba(0,230,255,.8)}}
+.cadre-arc::before{inset:-4px;z-index:-1;border-radius:50%;background:conic-gradient(#ff4d4d,#ffb84d,#fff24d,#4dff88,#4dc3ff,#9b4dff,#ff4d4d);animation:rv-tourne 3s linear infinite}
+.cadre-cristal{box-shadow:0 0 0 2px #e6f4ff,0 0 0 4px #9fd2ff,0 0 14px 3px rgba(160,210,255,.7)}
+.cadre-cristal::before{inset:-7px;z-index:-1;border-radius:50%;background:conic-gradient(from 45deg,#ffffff,#b5e3ff,#ffffff,#d9c2ff,#ffffff,#b5ffe9,#ffffff);animation:rv-tourne 8s linear infinite;filter:blur(.5px)}
+.cadre-cristal::after{inset:-9px;border-radius:50%;background:radial-gradient(circle at 20% 15%,#fff 1.6px,transparent 2.2px),radial-gradient(circle at 80% 75%,#fff 1.3px,transparent 2px);animation:rv-scintille 1.2s ease-in-out infinite alternate}
+.cadre-aura::before{inset:-5px;z-index:-1;background:conic-gradient(from 0deg,#ff4fa3,#8a4dff,#ff4fa3,#ffd23f,#ff4fa3);animation:rv-tourne 3s linear infinite;filter:blur(1px)}
+.cadre-aura::after{content:"ゴ";inset:auto -9px -7px auto;width:auto;height:auto;font-weight:900;font-size:.75em;line-height:1;color:#fff;text-shadow:1px 1px 0 #8a4dff,-1px -1px 0 #ff4fa3;border-radius:0;animation:rv-tremble .2s steps(2) infinite}
+@keyframes rv-scintille{from{opacity:.3}to{opacity:1}}
+
+/* Titres */
+.titre-perso.titre-feu{background:linear-gradient(90deg,#ff3d00,#ffb300,#ff3d00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rv-defile 2s linear infinite}
+.titre-perso.titre-or{background:linear-gradient(90deg,#b07a00,#ffe27a,#b07a00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rv-defile 3s linear infinite}
+.titre-perso.titre-arc{background:linear-gradient(90deg,#ff4d4d,#ffb84d,#e6d800,#2ecc71,#3fa8ff,#9b4dff,#ff4d4d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rv-defile 3s linear infinite}
+.titre-perso.titre-neon{color:#7df9ff;text-shadow:0 0 4px #00e5ff,0 0 10px #00b8ff}
+.titre-perso.titre-menace{color:#b578ff;text-shadow:1px 1px 0 #ff4fa3;animation:rv-tremble .18s steps(2) infinite;display:inline-block}
+@keyframes rv-defile{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.avatar[class*="cadre-"],.avatar[class*="cadre-"]::before,.avatar[class*="cadre-"]::after,.titre-perso{animation:none!important}}
