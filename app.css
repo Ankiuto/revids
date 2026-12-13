@@ -208,6 +208,11 @@ details.passes summary{font-family:var(--display);font-weight:700;font-size:1.1r
 .rappel{align-items:center}
 .rp-t{flex:1;min-width:0;background:transparent;padding:0;text-align:left;font-weight:400;display:flex;flex-direction:column;gap:2px;min-height:0;color:var(--ink)}
 .rp-t b{font-family:var(--display);font-size:1.05rem}
+/* Le titre du rappel est un bouton : sans ceci, « .due button{flex:none} » l'empêchait de rétrécir (titre long = page qui déborde) */
+.due .rp-t{flex:1 1 auto;min-width:0}
+.rp-t b,.rp-t span{overflow-wrap:anywhere}
+/* Sécurité : jamais de défilement horizontal de la page */
+html{overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* ---------- Fusion (version 5) : bandeau profil + synchro, récompenses, ordre, notes Obsidian ---------- */

@@ -2,7 +2,7 @@
    Les données (quiz, fiches, notes) ne sont jamais dans ce cache : localStorage / IndexedDB de l'appareil
    (version publique), ou serveur + IndexedDB (version perso, requêtes vers un autre domaine : jamais interceptées).
    À chaque modification de l'appli : augmenter VERSION, sinon les téléphones gardent l'ancienne version. */
-const VERSION = "revids-v5";
+const VERSION = "revids-v6";
 const FILES = [
   "./",
   "index.html",
