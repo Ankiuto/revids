@@ -2,7 +2,7 @@
    Les données (quiz, fiches, notes) ne sont jamais dans ce cache : localStorage / IndexedDB de l'appareil
    (version publique), ou serveur + IndexedDB (version perso, requêtes vers un autre domaine : jamais interceptées).
    À chaque modification de l'appli : augmenter VERSION, sinon les téléphones gardent l'ancienne version. */
-const VERSION = "revids-v7";
+const VERSION = "revids-v8";
 const FILES = [
   "./",
   "index.html",
@@ -30,13 +30,23 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
-// Cache d'abord ; une page demandée (navigation) reçoit toujours index.html, même hors ligne
+// Réseau d'abord (la dernière version dès que le serveur répond, en moins de 3 s), copie en cache pour le hors ligne.
+// Avant (v1 à v7) : cache d'abord, une nouvelle version ne s'affichait qu'après plusieurs ouvertures.
+// Une page demandée (navigation) reçoit index.html, même hors ligne.
+const DELAI = 3000;
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === "navigate") {
-    e.respondWith(caches.match("index.html").then(r => r || fetch(req)));
-    return;
-  }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
+  const cle = req.mode === "navigate" ? "index.html" : req;
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    try {
+      const r = await Promise.race([fetch(req, { cache: "no-cache" }), new Promise((_, non) => setTimeout(() => non(new Error("lent")), DELAI))]);
+      if (r && r.ok && r.type === "basic") cache.put(cle, r.clone()).catch(() => {});
+      return r;
+    } catch (err) {
+      const c = await caches.match(cle, { ignoreSearch: true });
+      return c || Response.error();
+    }
+  })());
 });
