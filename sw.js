@@ -1,10 +1,15 @@
 /* RéviDS : service worker de la version web (PWA iPhone). Met toute l'appli en cache pour un usage 100 % hors ligne.
-   Les données (DS, fiches, notes) restent dans le localStorage du téléphone, jamais dans ce cache.
+   Les données (quiz, fiches, notes) ne sont jamais dans ce cache : localStorage / IndexedDB de l'appareil
+   (version publique), ou serveur + IndexedDB (version perso, requêtes vers un autre domaine : jamais interceptées).
    À chaque modification de l'appli : augmenter VERSION, sinon les téléphones gardent l'ancienne version. */
-const VERSION = "revids-v4";
+const VERSION = "revids-v5";
 const FILES = [
   "./",
   "index.html",
+  "app.css",
+  "app.js",
+  "config.js",
+  "commun/jeu.js",
   "manifest.webmanifest",
   "icons/icon-180.png",
   "icons/icon-192.png",

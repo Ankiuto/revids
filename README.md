@@ -47,6 +47,19 @@ Un quiz est « fait » quand tous ses DS reliés sont passés (sans DS relié : 
 - **Mode examen** (quiz ou quiz mixte) : chrono (1 minute par question par défaut), pas de correction avant la fin, pas de retour en arrière. Les cartes sont exclues (auto-évaluation) et les questions sans réponse comptent fausses. À la fin : note sur 20 et revue des erreurs avec les explications. La note est marquée ⏱ dans l'historique.
 - **Recherche** en haut des listes Quiz et Fiches : titres, matières, chapitres et texte des questions et des fiches, sans tenir compte des accents ni des majuscules. Sur l'onglet Quiz, les questions trouvées s'affichent avec leur quiz.
 
+### Modes de jeu, XP et boutique
+
+Sur l'accueil de l'onglet Quiz :
+
+- **Défi du jour** : 10 questions choisies chaque jour (les questions à revoir et les matières qui ont un DS proche d'abord), avec des pièces en bonus.
+- **Modes de jeu** : *Réviser 5 min* (10 questions prioritaires, 30 s chacune), *QCM chrono* (20 s par question), *Flashcards* (tu te notes : raté, dur, facile), *Texte à trous*, *Association* (relier terme et définition, chrono lancé), *Survie* (questions sans fin, 3 vies), *Vrai/faux éclair* (un maximum de bonnes réponses en 60 s).
+- **Boss de chapitre** (page d'un DS à venir) : tes erreurs et les questions les plus dures, en mode examen ; 14/20 pour le battre.
+- **Duel contre ton fantôme** (page d'un quiz) : rejoue le quiz contre ta partie précédente, affichée en direct.
+
+Chaque partie donne une **note sur 20**, de l'**XP** (niveaux) et des **pièces** ; réviser chaque jour fait monter ta **série** 🔥.
+Les pièces s'échangent dans la **boutique** (appui sur 🪙) contre des **thèmes** pour l'appli (Surligneur, Cahier à carreaux, Tableau noir, Nuit d'encre, Néon, Verre rose) et des protections de série.
+Tout est calculé et gardé sur le téléphone, et voyage dans la sauvegarde.
+
 ### Fiches
 
 Une fiche affiche des blocs mis en forme : intertitres, paragraphes, définitions, listes, formules, exemples, encadrés « Attention » et tableaux.
